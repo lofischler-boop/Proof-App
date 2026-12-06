@@ -379,8 +379,9 @@ function renderList() {
 function aiRow(a) {
   if (!a || typeof a.sees !== 'string') return '';
   const what = 'Looks like ' + esc(a.sees) + (typeof a.p === 'number' ? ' (' + a.p + '\u00a0%)' : '');
-  const badge = a.fits === true ? '<span class="badge ok">fits the project</span>'
-    : a.fits === false ? '<span class="badge warn">does not seem to fit</span>' : '';
+  const badge = a.verdict === 'fits' ? '<span class="badge ok">fits the project</span>'
+    : a.verdict === 'not' ? '<span class="badge warn">does not seem to fit</span>'
+    : a.verdict === 'unclear' ? '<span class="badge wait">unclear</span>' : '';
   return `<div class="kv"><span>AI hint</span><span>${what} ${badge}<br><small class="muted">Automatic check on the NGO's phone. Can be wrong, not a proof.</small></span></div>`;
 }
 function proofCard(r) {

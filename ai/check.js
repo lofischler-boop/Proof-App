@@ -17,8 +17,10 @@ async function aiLoad() {
   return aiParts;
 }
 
-// Returns { sees, p, fits, projectP } or throws if the model cannot be loaded.
-// sees = best matching description, p = its probability in %, fits = true/false (null for the test project).
+// Returns { sees, p, verdict, projectP } or throws if the model cannot be loaded.
+// sees = best matching description, p = its probability in %,
+// verdict = 'fits' | 'not' | 'unclear' (best match below 40 %) | 'none' (test project, nothing expected).
+const AI_MIN_P = 40;
 async function aiCheck(photoDataUrl, projectName) {
   const { T, processor, model } = await aiLoad();
   const image = await T.RawImage.read(photoDataUrl);
@@ -37,7 +39,7 @@ async function aiCheck(photoDataUrl, projectName) {
   return {
     sees: AI_SHORT[best],
     p: Math.round(probs[best] * 100),
-    fits: own ? own.includes(best) : null,
+    verdict: !own ? 'none' : probs[best] * 100 < AI_MIN_P ? 'unclear' : own.includes(best) ? 'fits' : 'not',
     projectP: own ? Math.round(own.reduce((s, i) => s + probs[i], 0) * 100) : null
   };
 }

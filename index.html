@@ -997,7 +997,7 @@ async function publishZk(id) {
   out.textContent = 'AI check: does the photo fit the project? The first time this loads a 23 MB model...';
   try {
     const r = await aiCheck(p.photo, p.project);
-    ai = { model: 'mobileclip_s0', sees: r.sees, p: r.p, fits: r.fits };
+    ai = { model: 'mobileclip_s0', sees: r.sees, p: r.p, verdict: r.verdict };
     p.ai = ai;
   } catch (e) { ai = undefined; }
   out.textContent = 'Creating the zero-knowledge proof...';
@@ -1054,8 +1054,9 @@ function setDisclose(id, on) {
 }
 function aiText(a) {
   const what = 'Looks like ' + esc(a.sees) + ' (' + a.p + ' %)';
-  if (a.fits === true) return what + ', fits the project';
-  if (a.fits === false) return what + ', does not seem to fit the project';
+  if (a.verdict === 'fits') return what + ', fits the project';
+  if (a.verdict === 'not') return what + ', does not seem to fit the project';
+  if (a.verdict === 'unclear') return what + ', unclear';
   return what;
 }
 function donorLink(p) { return new URL('donor.html?tx=' + p.zk.tx, location.href).href; }
