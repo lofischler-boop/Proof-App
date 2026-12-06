@@ -500,14 +500,11 @@ const PROJECTS = [
     color: '#c98a1c', band: '#fbeeb8', prop: 'book', icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
   { slug: 'kano', name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
     color: '#2f7fa8', band: '#dbe6fd', prop: 'drop', icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
-  // Test project for the location claim, so that tests in Innsbruck show a check mark.
-  { slug: 'sowi', name: 'Test Site SOWI Innsbruck', desc: 'Test project for the location proof', country: 'Austria', site: { lat: 47.2650, lon: 11.3995 },
-    color: '#2f9e6a', band: '#d6f6e3', prop: 'camera', icon: '' },
-  // Test project for anyone, anywhere: its site is set where the first photo is taken (stored on this phone).
-  // Not announced in advance, so it only shows how the flow works. It is not a real claim.
-  { slug: 'here', name: 'Test Site (your location)', desc: 'Test project: the site is where you take the first photo', country: 'Test',
-    site: JSON.parse(localStorage.getItem('oc-test-site') || 'null'), test: true,
-    color: '#c98a1c', band: '#fbeeb8', prop: 'camera', icon: '' }
+  // Test project for anyone, anywhere (replaces the old SOWI Innsbruck test site, 6 Dec 2026).
+  // Before the camera opens, the app asks for the location and uses it as the project site.
+  // So the location proof always works. Not announced in advance, so it is only a test, not a real claim.
+  { slug: 'test', name: 'Test Location', desc: 'Test project: the site is where you are right now', country: 'Test',
+    site: null, test: true, color: '#2f9e6a', band: '#d6f6e3', prop: 'camera', icon: '' }
 ];
 
 // Public claim of every project: "each photo is taken within 1 km of the project site".
@@ -685,6 +682,19 @@ async function openCamera() {
   const msg = document.getElementById('camMsg');
   shutter.disabled = true;
   msg.className = 'cam-status';
+  const proj = PROJECTS.find(x => x.name === currentProject);
+  if (proj && proj.test) {
+    // Test project: ask for the location first and use it as the project site (rounded to about 100 m).
+    msg.textContent = 'Test project: reading your location to use it as the project site...';
+    try {
+      const pos = await getPosition();
+      proj.site = { lat: Number(pos.coords.latitude.toFixed(3)), lon: Number(pos.coords.longitude.toFixed(3)) };
+    } catch (e) {
+      msg.className = 'cam-status err';
+      msg.textContent = 'The test project needs your location. Allow location for this website and try again.';
+      return;
+    }
+  }
   msg.textContent = 'Starting camera...';
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
@@ -770,13 +780,6 @@ async function capture() {
     return;
   }
 
-  // Test project: the first photo sets the site (rounded to about 100 m). Does not change the hashed data.
-  const proj = PROJECTS.find(x => x.name === currentProject);
-  if (proj && proj.test && !proj.site) {
-    proj.site = { lat: Number(pos.coords.latitude.toFixed(3)), lon: Number(pos.coords.longitude.toFixed(3)) };
-    try { localStorage.setItem('oc-test-site', JSON.stringify(proj.site)); } catch (e) {}
-  }
-
   // Step 3: build the data package.
   const proof = {
     id: 'p' + Date.now(),
@@ -789,6 +792,9 @@ async function capture() {
     photo,
     deleted: null
   };
+  // Test project: keep the site that was set before the camera opened (not part of the hash).
+  const proj = PROJECTS.find(x => x.name === currentProject);
+  if (proj && proj.test) proof.testSite = proj.site;
 
   await shown; await pause(700); loaderStep(1);
   // Step 4: hash immediately.
@@ -883,13 +889,14 @@ async function publishZk(id) {
   const p = list.find(x => x.id === id);
   const project = PROJECTS.find(x => x.name === p.project);
   if (!p.loc || !p.chain) { out.textContent = 'This proof was taken before the location proof existed.'; return; }
-  if (!project || !project.site) { out.textContent = 'This project has no site yet.'; return; }
+  const site = project && project.test ? p.testSite : project && project.site;
+  if (!site) { out.textContent = 'No project site known for this proof.'; return; }
   if (typeof snarkjs === 'undefined') { out.textContent = 'The proof tools could not be loaded.'; return; }
   btn.disabled = true;
   out.className = 'foot';
   out.textContent = 'Creating the zero-knowledge proof...';
   const [la, lo] = coordInts(p.latitude, p.longitude);
-  const c = claimParams(project);
+  const c = claimParams({ site });
   const input = { lat: la.toString(), lon: lo.toString(), salt: p.loc.salt, commitment: p.loc.commitment,
     centerLat: c.centerLat.toString(), centerLon: c.centerLon.toString(), cosK: c.cosK.toString(), radius: c.radius.toString() };
   let zk;
@@ -903,7 +910,7 @@ async function publishZk(id) {
   }
   out.textContent = 'Publishing the proof on the blockchain... about 10 to 30 seconds.';
   try {
-    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? project.site : undefined, proof: zk.proof, pub: zk.publicSignals });
+    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? site : undefined, proof: zk.proof, pub: zk.publicSignals });
     const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
     p.zk = { tx: r.tx };
     saveProofs(list);
