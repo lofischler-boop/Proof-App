@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf7f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Proof</title>
 <!--
@@ -213,6 +216,133 @@
          background:rgba(17,20,24,.92);color:#fff;padding:11px 18px;border-radius:22px;font-size:15px;opacity:0;
          transition:.3s;pointer-events:none;z-index:20;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ===================================================================
+     Design v2: OpenCharities style (feedback Thijs, 6 Dec 2026)
+     Only the look changes. Every function (photo, SHA-256, Sepolia, ZKP) is untouched.
+     Colours and shapes follow the OpenCharities website: purple, cream background,
+     pill buttons with a dark offset shadow, white cards with a thick dark border.
+     To go back to the old look, delete this block (old version: release v1).
+     =================================================================== */
+  :root{
+    --bg:#faf7f2; --card:#ffffff; --fg:#36343a; --fg2:#6b6870; --sep:#e6e1d8; --fill:#f1ecfa;
+    --accent:#5b3e96; --accent-dark:#4a3180; --ink:#36343a;
+    --ok:#2f9e6a; --ok-soft:#dcf7e8; --bad:#d64545; --bad-soft:#fde7e4;
+    --lav:#cbb8f6; --sky:#c6d6fb; --mint:#a9efc6; --sun:#f6dc7a;
+    --font:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --display:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  html,body{background:linear-gradient(120deg,#faf7f2 0%,#eef7ef 45%,#ece6fb 100%);color:var(--fg)}
+  .phone{background:var(--bg);box-shadow:0 0 0 11px var(--ink),0 30px 80px rgba(54,52,58,.30)}
+  .screen{background:var(--bg)}
+
+  /* Top bar */
+  .nav{background:rgba(250,247,242,.94);border-bottom:2px solid var(--ink)}
+  .nav .mid{font-weight:700}
+  .nav .l,.nav .r{color:var(--accent);font-weight:600}
+
+  /* Headings: bold, dark, with purple accent */
+  .title{font-weight:800;color:var(--fg)}
+  .hero{background:linear-gradient(135deg,var(--bg) 35%,#e6f6ea 70%,#e4dafa 100%);border-bottom:2px solid var(--ink);padding-bottom:22px}
+  .hero h1{font-weight:800}
+  .hero h1 #hello{color:var(--accent)}
+  .hdr{color:var(--fg2);letter-spacing:.08em}
+  .logo{border-radius:50%;background:var(--accent);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .pill{background:#fff;border:2px solid var(--ink);box-shadow:none;border-radius:999px}
+  .pill .n{background:var(--accent)}
+
+  /* Section lines */
+  .sec{font-weight:500}
+  .sec b{color:var(--accent)}
+  .dots{background-image:none;height:2px;background:var(--ink);opacity:.15}
+
+  /* Cards: white, thick dark border, coloured offset shadow */
+  .bcard{background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:6px 7px 0 var(--lav);transition:transform .12s,box-shadow .12s}
+  .bcard:nth-of-type(2n){box-shadow:6px 7px 0 var(--mint)}
+  .bcard:active{transform:translate(4px,5px);box-shadow:2px 2px 0 var(--lav)}
+  .band{border-bottom:2px solid var(--ink)}
+  .band::before{background:rgba(255,255,255,.45)}
+  .band::after{background:rgba(255,255,255,.3)}
+  .band .tag{background:#fff;border:2px solid var(--ink);border-radius:999px;color:var(--fg)}
+  .bbody h3{font-weight:700}
+  .brow{color:var(--fg)}
+  .go{background:var(--accent);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .ecard{background:#fff;border:2px solid var(--ink)}
+  .ecard b{color:var(--accent)}
+
+  /* Lists and detail boxes */
+  .group,.hashbox,.empty{background:#fff;border:2px solid var(--ink);border-radius:20px}
+  .cell:active{background:var(--fill)}
+  .thumb{border:1.5px solid var(--ink)}
+  .photo{border:2px solid var(--ink);box-shadow:6px 7px 0 var(--lav)}
+  .kv a,a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+  .banner{border:2px solid var(--ink);border-radius:18px}
+  .banner.arch{background:#fff}
+  .status.arch{background:var(--fill);color:var(--accent)}
+
+  /* Buttons: pill shape, purple, dark offset shadow (like "Book a demo") */
+  .btn{border-radius:999px;background:var(--accent);color:#fff;font-weight:700;border:2px solid var(--ink);
+       box-shadow:4px 5px 0 var(--ink);transition:transform .1s,box-shadow .1s;width:calc(100% - 48px);margin:0 24px}
+  .btn:active{background:var(--accent-dark);transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.plain{background:#fff;color:var(--fg);box-shadow:none}
+  .btn.plain:active{transform:none;background:var(--fill)}
+  .btn.danger{background:#fff;color:var(--bad);box-shadow:none}
+  .btn:disabled{opacity:.5}
+
+  /* Bottom tab bar */
+  .tabbar{background:rgba(250,247,242,.95);border-top:2px solid var(--ink)}
+  .tabbar button.on{color:var(--accent)}
+
+  /* Saved screen */
+  .done .ring{background:var(--accent);border:2px solid var(--ink);box-shadow:4px 5px 0 var(--mint)}
+
+  /* Camera stays dark, only the shutter gets the purple accent */
+  #s-camera{background:#1e1b24}
+  .shutter i{background:#fff;box-shadow:inset 0 0 0 4px var(--accent)}
+  .toast{background:var(--ink);border-radius:999px}
+
+  /* Loading screen after the photo (approved preview, 6 Dec 2026).
+     Shows that the photo is locked and which step is running until the proof is saved. */
+  .loader{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;padding:0 26px;
+          background:linear-gradient(160deg,#faf7f2 40%,#e9f6ec 75%,#e6ddfa 100%);opacity:0;pointer-events:none;transition:opacity .35s}
+  .loader.on{opacity:1;pointer-events:auto}
+  .loader .ph{margin-top:calc(70px + env(safe-area-inset-top));width:190px;height:240px;position:relative;flex:none}
+  .loader .pic{position:absolute;inset:0;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff;box-shadow:7px 8px 0 var(--lav);
+               transform:scale(1.6) translateY(30px);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .4s,filter .6s}
+  .loader.on .pic{transform:none;opacity:1}
+  .loader .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .loader .pic.sealed{filter:saturate(.55) brightness(1.04)}
+  .loader .lock{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--accent);
+                border:3px solid var(--ink);display:grid;place-items:center;box-shadow:4px 5px 0 var(--ink);transform:scale(0);transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+  .loader .lock.on{transform:scale(1)}
+  .loader .lock svg{width:40px;height:40px;color:#fff}
+  .loader .shackle{transition:transform .35s ease-in .25s;transform:translateY(-5px)}
+  .loader .lock.on .shackle{transform:none}
+  .loader .ring{position:absolute;inset:-10px;border-radius:26px;border:3px solid var(--accent);opacity:0}
+  .loader .ring.go{animation:ldring .7s ease-out}
+  @keyframes ldring{0%{opacity:.8;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+  .loader .lh{font-size:24px;font-weight:800;margin:30px 0 4px;text-align:center;min-height:36px}
+  .loader .ls{font-size:15px;color:var(--fg2);text-align:center;margin:0 0 20px;min-height:46px;max-width:290px}
+  .loader .ll{width:100%;border:2px solid var(--ink);border-radius:20px;background:#fff;list-style:none;margin:0;padding:4px 0}
+  .loader .ll li{display:flex;align-items:center;gap:12px;padding:11px 16px;font-size:15px;color:#a29fa6;transition:color .3s}
+  .loader .ll li+li{border-top:1px solid #eee8de}
+  .loader .ll li.act,.loader .ll li.ok{color:var(--ink);font-weight:600}
+  .loader .dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #d5d0c8;display:grid;place-items:center;transition:.3s}
+  .loader .act .dot{border-color:var(--lav);border-top-color:var(--accent);animation:ldspin .8s linear infinite}
+  .loader .ok .dot{border-color:var(--ink);background:var(--ok);animation:none}
+  .loader .dot svg{width:14px;height:14px;color:#fff;opacity:0}
+  .loader .ok .dot svg{opacity:1}
+  @keyframes ldspin{to{transform:rotate(360deg)}}
+  .loader .bar{width:100%;height:12px;border:2px solid var(--ink);border-radius:999px;background:#fff;margin-top:18px;overflow:hidden;flex:none}
+  .loader .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s ease}
+  @media (prefers-reduced-motion:reduce){.loader *,.loader{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+  /* Website link, disclose switch and payment form (donation website, 6 Dec 2026) */
+  .choice{display:flex;gap:10px;margin:0 20px 12px}
+  .choice button{flex:1;padding:12px 10px;border-radius:18px;border:2px solid var(--ink);background:#fff;text-align:left;font-size:14px;line-height:1.3}
+  .choice button b{display:block;font-size:15px;margin-bottom:2px}
+  .choice button.on{background:var(--fill);box-shadow:3px 4px 0 var(--lav)}
+  .amount{font-size:22px;font-weight:700}
 </style>
 </head>
 <body>
@@ -222,7 +352,7 @@
   <section class="screen" id="s-login">
     <div style="height:calc(80px + env(safe-area-inset-top))"></div>
     <div style="display:flex;justify-content:center;margin-bottom:18px">
-      <div style="width:80px;height:80px;border-radius:22px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 12px 30px rgba(0,122,255,.3)">
+      <div style="width:80px;height:80px;border-radius:22px;display:grid;place-items:center;color:#fff;border-radius:50%;background:#5b3e96;border:2px solid #36343a;box-shadow:5px 6px 0 #cbb8f6">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
       </div>
     </div>
@@ -248,17 +378,26 @@
       <small>Welcome back</small>
       <h1>Hello, <span id="hello"></span></h1>
       <p>Document and check the use of donations with photo proofs.</p>
+      <p id="linkInfo" style="margin-top:8px;font-weight:700;color:var(--accent)"></p>
     </div>
     <div class="sec"><b>Capture:</b> New proof</div>
     <div class="dots"></div>
     <button class="bcard" onclick="openProjects('proof')">
-      <div class="band" style="background:#cfe7fb"><span id="illProof"></span></div>
+      <div class="band" style="background:#e4dafa"><span id="illProof"></span></div>
       <div class="bbody"><h3>Take proof photo</h3><div class="brow"><span>Choose project</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+    </button>
+    <button class="bcard" onclick="openProjects('receipt')">
+      <div class="band" style="background:#fbeeb8"><span id="illReceipt"></span></div>
+      <div class="bbody"><h3>Add receipt</h3><div class="brow"><span>Photo of a receipt or invoice</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
+    </button>
+    <button class="bcard" onclick="openProjects('payment')">
+      <div class="band" style="background:#dbe6fd"><span id="illPayment"></span></div>
+      <div class="bbody"><h3>Record payment</h3><div class="brow"><span>Payment to the local partner</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
     </button>
     <div class="sec"><b>Check:</b> Saved proofs</div>
     <div class="dots"></div>
     <button class="bcard" onclick="openProjects('verify')">
-      <div class="band" style="background:#d3f2dc"><span id="illVerify"></span></div>
+      <div class="band" style="background:#d6f6e3"><span id="illVerify"></span></div>
       <div class="bbody"><h3>Verify proofs</h3><div class="brow"><span id="countAll"></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
     </button>
     <div class="grow"></div>
@@ -293,14 +432,29 @@
   <section class="screen off" id="s-saved">
     <div class="done">
       <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h2>Proof Saved</h2>
-      <p>The hash is on the blockchain, the data is stored on this device.</p>
+      <h2 id="savedH">Proof Saved</h2>
+      <p id="savedP">The hash is on the blockchain, the data is stored on this device.</p>
     </div>
     <div id="savedInfo"></div>
     <div style="height:24px"></div>
     <button class="btn" onclick="anotherPhoto()">Take Another Photo</button>
     <div style="height:10px"></div>
-    <button class="btn plain" onclick="goHome()">Done</button>
+    <button class="btn plain" onclick="showNewProof()">Done</button>
+  </section>
+
+  <!-- Record a payment to the local partner (simulated, 6 Dec 2026) -->
+  <section class="screen off" id="s-payment">
+    <div class="nav"><button class="l" onclick="back()">Cancel</button><span class="mid">Payment</span><span></span></div>
+    <div class="title">Record payment</div>
+    <p class="sub" id="payProject"></p>
+    <div class="hdr">Amount in euro</div>
+    <div class="group"><input class="field amount" id="payAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 1200"></div>
+    <div class="hdr">To</div>
+    <div class="group"><div class="kv"><span>Local partner</span><span id="payPartner"></span></div></div>
+    <p class="foot">Simulated: no money moves. A record with amount and receiver is sent from the NGO wallet to the partner's wallet on the Sepolia testnet and appears on the donation website. In the real flow this would be the stablecoin transfer from the initiative wallet.</p>
+    <div style="height:22px"></div>
+    <button class="btn" id="payBtn" onclick="sendPayment()">Send Payment Record</button>
+    <p class="foot" id="payMsg"></p>
   </section>
 
   <!-- Latest proofs of one project -->
@@ -325,6 +479,24 @@
     <div id="detailBody" style="padding-top:10px"></div>
   </section>
 
+  <!-- Loading screen after the photo: the photo is locked, then each step is shown until the proof is saved -->
+  <div class="loader" id="loader" aria-live="polite">
+    <div class="ph">
+      <div class="pic" id="ldPic"><img id="ldImg" alt=""></div>
+      <div class="ring" id="ldRing"></div>
+      <div class="lock" id="ldLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    </div>
+    <div class="lh" id="ldH"></div>
+    <div class="ls" id="ldS"></div>
+    <ul class="ll" id="ldList">
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Photo locked</li>
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Creating fingerprint (hash)</li>
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Writing to blockchain</li>
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Saving on this phone</li>
+    </ul>
+    <div class="bar"><i id="ldBar"></i></div>
+  </div>
+
   <div class="toast" id="toast"></div>
 </div>
 <canvas id="canvas" hidden></canvas>
@@ -333,6 +505,9 @@
 <!-- Zero-knowledge proof tools: snarkjs (creates proofs) and Poseidon (ZKP-friendly hash) -->
 <script src="zk/snarkjs.min.js"></script>
 <script src="zk/poseidon.js"></script>
+<!-- AI photo hint: does the photo fit the project? Runs on the phone (MobileCLIP S0), only a hint -->
+<script src="ai/labels.js"></script>
+<script src="ai/check.js"></script>
 
 <script>
 /* ---------- 0. Blockchain settings (Ethereum Sepolia testnet) ---------- */
@@ -352,24 +527,40 @@ const CHAIN = {
 
 // Fixed projects in v1 (example projects, to be replaced with real ones from OpenCharities).
 const PROJECTS = [
-  { name: 'Digital Classroom Pokhara', desc: 'Laptops for a primary school', country: 'Nepal', site: { lat: 28.2096, lon: 83.9856 },
-    color: '#6e56cf', band: '#e6defb', prop: 'laptop', icon: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
-  { name: 'Books for Kibera', desc: 'School books for a learning centre', country: 'Kenya', site: { lat: -1.3133, lon: 36.7876 },
-    color: '#e3832f', band: '#fde2c7', prop: 'book', icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
-  { name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
-    color: '#1f9aa8', band: '#c9eef1', prop: 'drop', icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
-  // Test project for the location claim, so that tests in Innsbruck show a check mark.
-  { name: 'Test Site SOWI Innsbruck', desc: 'Test project for the location proof', country: 'Austria', site: { lat: 47.2650, lon: 11.3995 },
-    color: '#d6455d', band: '#fbdbe1', prop: 'camera', icon: '' }
+  { slug: 'pokhara', name: 'Digital Classroom Pokhara', desc: 'Laptops for a primary school', country: 'Nepal', site: { lat: 28.2096, lon: 83.9856 },
+    partner: { name: 'Local school supplier', wallet: '0xd9d9f5cd08e12db0ab38dc5dd05cf42e6ca042ea' },
+    color: '#5b3e96', band: '#e4dafa', prop: 'laptop', icon: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
+  { slug: 'kibera', name: 'Books for Kibera', desc: 'School books for a learning centre', country: 'Kenya', site: { lat: -1.3133, lon: 36.7876 },
+    partner: { name: 'Local book shop', wallet: '0x40aeb6cd190d152c8a216fd6db7b9b1c36285fcf' },
+    color: '#c98a1c', band: '#fbeeb8', prop: 'book', icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
+  { slug: 'kano', name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
+    partner: { name: 'Local water filter dealer', wallet: '0xbc8c234de4715c86a4f559ddfbfb0ddfed499bef' },
+    color: '#2f7fa8', band: '#dbe6fd', prop: 'drop', icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
+  // Test project for anyone, anywhere (replaces the old SOWI Innsbruck test site, 6 Dec 2026).
+  // Before the camera opens, the app asks for the location and uses it as the project site.
+  // So the location proof always works. Not announced in advance, so it is only a test, not a real claim.
+  { slug: 'test', name: 'Test Location', desc: 'Test project: the site is where you are right now', country: 'Test',
+    site: null, test: true, partner: { name: 'Test partner', wallet: '0x9bbbad841ef933cf871c2e2fd38e185b18680f7f' }, color: '#2f9e6a', band: '#d6f6e3', prop: 'camera', icon: '' }
 ];
 
 // Public claim of every project: "each photo is taken within 1 km of the project site".
 // The sites are example coordinates and must be replaced with the real project sites.
 const CLAIM_RADIUS_M = 1000;
 
+// Donation website (donate.html): reads every proof of the NGO wallet from the blockchain
+// and shows it next to the project. These links open the project there.
+function websiteLink(projectName) {
+  const pr = PROJECTS.find(x => x.name === projectName);
+  return new URL('donate.html' + (pr ? '?project=' + pr.slug : ''), location.href).href;
+}
+
 const STORAGE_KEY = 'oc-proofs-v1';
 let currentUser = localStorage.getItem('oc-user') || null;
 let currentProject = null;
+// Direct link per project (feedback Thijs, 6 Dec 2026), e.g. index.html?project=pokhara
+// Opens the camera for this project right away. Other projects are not shown.
+const LINK_PROJECT = PROJECTS.find(p => p.slug === new URLSearchParams(location.search).get('project')) || null;
+let lastProofId = null;
 let projectMode = 'proof';   // 'proof' = open camera, 'verify' = show proofs
 let stream = null;
 let stack = [];
@@ -458,6 +649,7 @@ function login() {
   currentUser = name;
   localStorage.setItem('oc-user', name);
   goHome();
+  if (LINK_PROJECT) openProjects('proof');
 }
 function logout() {
   if (!confirm('Sign out?')) return;
@@ -468,28 +660,40 @@ function logout() {
 function renderHome() {
   const n = active().length, a = archived().length;
   document.getElementById('hello').textContent = currentUser;
+  if (LINK_PROJECT) document.getElementById('linkInfo').textContent = 'Project: ' + LINK_PROJECT.name;
   document.getElementById('countAll').textContent = n + ' proof' + (n === 1 ? '' : 's');
   document.getElementById('archCount').textContent = a ? ' (' + a + ')' : '';
-  document.getElementById('illProof').innerHTML = figure('#2f7fd1', 'camera');
-  document.getElementById('illVerify').innerHTML = figure('#2e9d58', 'shield');
+  document.getElementById('illProof').innerHTML = figure('#5b3e96', 'camera');
+  document.getElementById('illVerify').innerHTML = figure('#2f9e6a', 'shield');
+  document.getElementById('illReceipt').innerHTML = figure('#c98a1c', 'receipt');
+  document.getElementById('illPayment').innerHTML = figure('#2f7fa8', 'coin');
 }
 
 /* ---------- 5. Project cards (for Proof and for Verify) ---------- */
 
-function openProjects(mode) { projectMode = mode; renderProjects(); push('projects'); }
+function openProjects(mode) {
+  projectMode = mode;
+  if (LINK_PROJECT) { pickProject(PROJECTS.indexOf(LINK_PROJECT)); return; }   // direct link: skip the project list
+  renderProjects(); push('projects');
+}
 
 function renderProjects() {
   const proofs = active();
-  document.getElementById('projTitle').textContent = projectMode === 'proof' ? 'New proof' : 'Verify proofs';
-  document.getElementById('projSub').textContent = projectMode === 'proof'
-    ? 'Tap a project and the camera opens right away.' : 'Tap a project to see its latest proofs.';
-  document.getElementById('projBig').textContent = projectMode === 'proof' ? 'Choose a project' : 'Your projects';
+  const T = {
+    proof: ['New proof', 'Tap a project and the camera opens right away.', 'Choose a project', 'Open camera'],
+    receipt: ['New receipt', 'Tap a project and take a photo of the receipt.', 'Choose a project', 'Photograph receipt'],
+    payment: ['New payment', 'Tap a project to record a payment to its local partner.', 'Choose a project', 'Record payment'],
+    verify: ['Verify proofs', 'Tap a project to see its latest proofs.', 'Your projects', null]
+  }[projectMode];
+  document.getElementById('projTitle').textContent = T[0];
+  document.getElementById('projSub').textContent = T[1];
+  document.getElementById('projBig').textContent = T[2];
   document.getElementById('projectCards').innerHTML = PROJECTS.map((p, i) => {
     const n = proofs.filter(x => x.project === p.name).length;
     return `<button class="bcard" onclick="pickProject(${i})">
         <div class="band" style="background:${p.band}">${figure(p.color, p.prop)}<span class="tag">${p.country}</span></div>
         <div class="bbody"><h3>${p.name}</h3><p>${p.desc}</p>
-          <div class="brow"><span>${projectMode === 'proof' ? 'Open camera' : n + ' proof' + (n === 1 ? '' : 's')}</span>${GO_ICON}</div></div>
+          <div class="brow"><span>${T[3] || n + ' proof' + (n === 1 ? '' : 's')}</span>${GO_ICON}</div></div>
       </button>`;
   }).join('');
 }
@@ -502,6 +706,8 @@ const PROPS = {
   shield: '<path d="M32 55l10 4v7c0 6-4.5 10-10 12-5.5-2-10-6-10-12v-7z" fill="#fff" opacity=".9"/><path d="M27.5 66l3 3 6-6" fill="none" stroke="#4f8a5b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   laptop: '<rect x="19" y="57" width="26" height="15" rx="2" fill="#fff" opacity=".9"/><path d="M15 75h34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
   book: '<path d="M17 58c5-2 10-2 15 1 5-3 10-3 15-1v17c-5-2-10-2-15 1-5-3-10-3-15-1z" fill="#fff" opacity=".9"/><path d="M32 59v17" stroke="#b07a2a" stroke-width="1.5"/>',
+  receipt: '<path d="M22 54h20v22l-3.3-2-3.3 2-3.4-2-3.3 2-3.4-2-3.3 2z" fill="#fff" opacity=".9"/><path d="M26 60h12M26 65h12M26 70h7" stroke="#b07a2a" stroke-width="1.6" stroke-linecap="round"/>',
+  coin: '<circle cx="32" cy="65" r="10" fill="#fff" opacity=".9"/><path d="M35 60.5c-1-.8-2-1.2-3.3-1.2-2 0-3.4 1.1-3.4 2.6 0 3.6 7 2 7 5.5 0 1.6-1.5 2.7-3.6 2.7-1.4 0-2.6-.5-3.6-1.3M32 57.5v2M32 70.2v2" fill="none" stroke="#2f7fa8" stroke-width="1.7" stroke-linecap="round"/>',
   drop: '<path d="M32 54c5 6 8 10 8 14a8 8 0 0 1-16 0c0-4 3-8 8-14z" fill="#fff" opacity=".9"/>'
 };
 function figure(color, prop) {
@@ -515,7 +721,8 @@ function figure(color, prop) {
 
 function pickProject(i) {
   currentProject = PROJECTS[i].name;
-  if (projectMode === 'proof') openCamera();
+  if (projectMode === 'proof' || projectMode === 'receipt') openCamera();
+  else if (projectMode === 'payment') openPayment();
   else { renderList(); push('list'); }
 }
 
@@ -523,17 +730,30 @@ function pickProject(i) {
 
 async function openCamera() {
   push('camera');
-  document.getElementById('camProject').textContent = currentProject;
+  document.getElementById('camProject').textContent = (projectMode === 'receipt' ? 'Receipt: ' : '') + currentProject;
   const shutter = document.getElementById('shutter');
   const msg = document.getElementById('camMsg');
   shutter.disabled = true;
   msg.className = 'cam-status';
+  const proj = PROJECTS.find(x => x.name === currentProject);
+  if (proj && proj.test && projectMode !== 'receipt') {
+    // Test project: ask for the location first and use it as the project site (rounded to about 100 m).
+    msg.textContent = 'Test project: reading your location to use it as the project site...';
+    try {
+      const pos = await getPosition();
+      proj.site = { lat: Number(pos.coords.latitude.toFixed(3)), lon: Number(pos.coords.longitude.toFixed(3)) };
+    } catch (e) {
+      msg.className = 'cam-status err';
+      msg.textContent = 'The test project needs your location. Allow location for this website and try again.';
+      return;
+    }
+  }
   msg.textContent = 'Starting camera...';
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
     document.getElementById('video').srcObject = stream;
     shutter.disabled = false;
-    msg.textContent = 'Location and time are added when you take the photo.';
+    msg.textContent = projectMode === 'receipt' ? 'Hold the whole receipt in the frame. Time is added when you take the photo.' : 'Location and time are added when you take the photo.';
   } catch (e) {
     msg.className = 'cam-status err';
     msg.textContent = 'No camera access. Allow the camera for this website and try again.';
@@ -548,6 +768,40 @@ function getPosition() {
     navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   });
 }
+
+/* ---------- 6a. Loading screen after the photo (only shows progress, changes no data) ---------- */
+const LOADER_TEXT = [
+  ['Photo locked', 'It can no longer be changed or replaced. Reading location...'],
+  ['Creating fingerprint', 'Photo, time, place and project become one hash.'],
+  ['Writing to blockchain', 'The hash is stored on Sepolia. This takes about 10 to 30 seconds.'],
+  ['Saving', 'The proof is kept on this phone.'],
+  ['Proof saved', 'Nobody can change it without it showing.']
+];
+const pause = ms => new Promise(r => setTimeout(r, ms));
+function loaderStep(i) {
+  const items = [...document.getElementById('ldList').children];
+  items.forEach((li, k) => { li.className = k < i ? 'ok' : k === i ? 'act' : ''; });
+  document.getElementById('ldH').textContent = LOADER_TEXT[i][0];
+  document.getElementById('ldS').textContent = LOADER_TEXT[i][1];
+  document.getElementById('ldBar').style.width = (Math.min(i, items.length) / items.length * 100) + '%';
+}
+async function loaderShow(photo) {
+  const el = document.getElementById('loader');
+  document.getElementById('ldImg').src = photo;
+  ['ldPic', 'ldLock'].forEach(id => document.getElementById(id).classList.remove('sealed', 'on'));
+  document.getElementById('ldRing').classList.remove('go');
+  [...document.getElementById('ldList').children].forEach(li => li.className = '');
+  document.getElementById('ldH').textContent = ''; document.getElementById('ldS').textContent = '';
+  document.getElementById('ldBar').style.width = '0';
+  await pause(300);                                   // let the flash finish
+  el.classList.add('on');
+  await pause(600);                                   // photo shrinks into the card
+  document.getElementById('ldLock').classList.add('on');
+  document.getElementById('ldPic').classList.add('sealed');
+  document.getElementById('ldRing').classList.add('go');
+  loaderStep(0);
+}
+function loaderHide() { document.getElementById('loader').classList.remove('on'); }
 
 async function capture() {
   const shutter = document.getElementById('shutter');
@@ -564,38 +818,46 @@ async function capture() {
   canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
   const photo = canvas.toDataURL('image/jpeg', 0.7);
   const f = document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  const shown = loaderShow(photo);   // loading screen: photo is locked from here on
 
-  // Step 2: location. Without location there is no proof.
+  // Step 2: location. Without location there is no photo proof (for a receipt it is optional).
+  const kind = projectMode === 'receipt' ? 'receipt' : 'photo';
   msg.className = 'cam-status';
   msg.textContent = 'Reading location...';
   let pos;
   try { pos = await getPosition(); }
-  catch (e) {
+  catch (e) { if (kind === 'receipt') pos = { coords: { latitude: null, longitude: null, accuracy: null } }; else {
     msg.className = 'cam-status err';
     msg.textContent = 'Proof blocked: no location. Turn on location services and try again. Nothing was saved.';
+    await shown; loaderHide();
     shutter.disabled = false;
     return;
-  }
+  } }
 
   // Step 3: build the data package.
   const proof = {
     id: 'p' + Date.now(),
     project: currentProject,
     capturedAt,
-    latitude: Number(pos.coords.latitude.toFixed(6)),
-    longitude: Number(pos.coords.longitude.toFixed(6)),
-    accuracy: Math.round(pos.coords.accuracy),
+    latitude: pos.coords.latitude == null ? null : Number(pos.coords.latitude.toFixed(6)),
+    longitude: pos.coords.longitude == null ? null : Number(pos.coords.longitude.toFixed(6)),
+    accuracy: pos.coords.accuracy == null ? null : Math.round(pos.coords.accuracy),
     capturedBy: currentUser,
     photo,
     deleted: null
   };
+  if (kind === 'receipt') proof.kind = 'receipt';
+  // Test project: keep the site that was set before the camera opened (not part of the hash).
+  const proj = PROJECTS.find(x => x.name === currentProject);
+  if (proj && proj.test && kind === 'photo') proof.testSite = proj.site;
 
+  await shown; await pause(700); loaderStep(1);
   // Step 4: hash immediately.
   proof.hash = await sha256(hashInput(proof));
 
   // Step 4b: location commitment for the zero-knowledge proof: Poseidon(lat, lon, salt).
   // The salt stays secret on this phone. Only the commitment goes on the blockchain.
-  if (typeof poseidon3 === 'function') {
+  if (kind === 'photo' && typeof poseidon3 === 'function') {
     const [la, lo] = coordInts(proof.latitude, proof.longitude);
     const salt = randomSalt();
     proof.loc = { salt: salt.toString(), commitment: poseidon3([la, lo, salt]).toString() };
@@ -605,30 +867,82 @@ async function capture() {
   // If this fails, the proof is blocked and nothing is saved (team decision).
   msg.className = 'cam-status';
   msg.textContent = 'Saving hash to the blockchain... this takes about 10 to 30 seconds.';
+  await pause(800); loaderStep(2);
   try {
-    proof.chain = await publishHash(proof.hash + (proof.loc ? hex32(proof.loc.commitment) : ''));
+    if (kind === 'receipt') {
+      // Receipt: published right away as a typed record, so the donation website can show it.
+      // Only the fingerprint is public, never the receipt itself.
+      const rec = JSON.stringify({ t: 'oc-receipt-v1', project: proof.project, hash: proof.hash });
+      proof.chain = await sendData(ethers.hexlify(ethers.toUtf8Bytes(rec)));
+    } else {
+      proof.chain = await publishHash(proof.hash + (proof.loc ? hex32(proof.loc.commitment) : ''));
+    }
   } catch (e) {
     msg.className = 'cam-status err';
     msg.textContent = 'Proof blocked: ' + chainError(e) + ' Nothing was saved.';
+    loaderHide();
     shutter.disabled = false;
     return;
   }
 
+  loaderStep(3);
   // Step 6: store the proof on the phone (no preview, no editing afterwards).
   const list = loadProofs();
   list.unshift(proof);
+  lastProofId = proof.id;
   try { saveProofs(list); }
   catch (e) {
     msg.className = 'cam-status err';
     msg.textContent = 'Storage is full. Delete old proofs first.';
+    loaderHide();
     shutter.disabled = false;
     return;
   }
   stopCamera();
+  await pause(600); loaderStep(4);
+  await pause(1000);
+  document.getElementById('savedH').textContent = kind === 'receipt' ? 'Receipt Saved' : 'Proof Saved';
+  document.getElementById('savedP').textContent = kind === 'receipt'
+    ? 'Its fingerprint is on the blockchain and already shows on the donation website. The receipt itself stays on this device.'
+    : 'The hash is on the blockchain, the data is stored on this device. Open it with Done and publish it to the donation website.';
   document.getElementById('savedInfo').innerHTML = infoBlock(proof);
   reset('saved');
+  loaderHide();
 }
-function anotherPhoto() { goHome(); projectMode = 'proof'; renderProjects(); push('projects'); openCamera(); }
+function anotherPhoto() { const m = projectMode === 'receipt' ? 'receipt' : 'proof'; goHome(); openProjects(m); if (!LINK_PROJECT) openCamera(); }
+// "Done" after saving: go home and open the proof that was just taken (feedback Thijs, 6 Dec 2026).
+function showNewProof() { goHome(); if (lastProofId) openDetail(lastProofId); }
+
+/* ---------- 6a2. Payment to the local partner (simulated) ---------- */
+function openPayment() {
+  const pr = PROJECTS.find(x => x.name === currentProject);
+  document.getElementById('payProject').textContent = pr.name + ', ' + pr.country;
+  document.getElementById('payPartner').innerHTML = esc(pr.partner.name) + '<br><small style="color:var(--fg2)">' + pr.partner.wallet + '</small>';
+  document.getElementById('payAmount').value = '';
+  document.getElementById('payMsg').textContent = '';
+  document.getElementById('payBtn').disabled = false;
+  push('payment');
+}
+async function sendPayment() {
+  const pr = PROJECTS.find(x => x.name === currentProject);
+  const amount = Math.round(Number(document.getElementById('payAmount').value));
+  const out = document.getElementById('payMsg'), btn = document.getElementById('payBtn');
+  out.style.color = '';
+  if (!(amount > 0)) { out.textContent = 'Please enter an amount.'; return; }
+  btn.disabled = true;
+  out.textContent = 'Sending the payment record to the blockchain... about 10 to 30 seconds.';
+  try {
+    const rec = JSON.stringify({ t: 'oc-payment-v1', project: pr.name, amount, currency: 'EUR', partner: pr.partner.name, by: currentUser });
+    const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(rec)), pr.partner.wallet);
+    out.innerHTML = 'Payment recorded. It now shows on the donation website.<br><a href="' + websiteLink(pr.name) + '" target="_blank" rel="noopener">Open project on website</a> &nbsp; <a href="' + CHAIN.explorer + '/tx/' + r.tx + '" target="_blank" rel="noopener">Etherscan</a>';
+    toast('Payment recorded');
+  } catch (e) {
+    out.style.color = 'var(--bad)';
+    out.textContent = 'Recording failed: ' + chainError(e);
+    btn.disabled = false;
+  }
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- 6b. Blockchain ---------- */
 
@@ -639,13 +953,13 @@ async function publishHash(hash) {
   return sendData('0x' + hash);
 }
 
-async function sendData(data) {
+async function sendData(data, to) {
   if (typeof ethers === 'undefined') throw new Error('library');
   if (!PRIVATE_KEY || PRIVATE_KEY.startsWith('PASTE')) throw new Error('nokey');
   const key = PRIVATE_KEY.startsWith('0x') ? PRIVATE_KEY : '0x' + PRIVATE_KEY;
   const provider = new ethers.JsonRpcProvider(CHAIN.rpc, CHAIN.id, { staticNetwork: true });
   const wallet = new ethers.Wallet(key, provider);
-  const tx = await wallet.sendTransaction({ to: wallet.address, value: 0n, data });
+  const tx = await wallet.sendTransaction({ to: to || wallet.address, value: 0n, data });
   const receipt = await tx.wait(1, 120000);       // wait for 1 confirmation, at most 2 minutes
   if (!receipt || receipt.status !== 1) throw new Error('failed');
   return { tx: tx.hash, block: receipt.blockNumber, from: wallet.address };
@@ -672,12 +986,23 @@ async function publishZk(id) {
   const p = list.find(x => x.id === id);
   const project = PROJECTS.find(x => x.name === p.project);
   if (!p.loc || !p.chain) { out.textContent = 'This proof was taken before the location proof existed.'; return; }
+  const site = project && project.test ? p.testSite : project && project.site;
+  if (!site) { out.textContent = 'No project site known for this proof.'; return; }
   if (typeof snarkjs === 'undefined') { out.textContent = 'The proof tools could not be loaded.'; return; }
   btn.disabled = true;
   out.className = 'foot';
+  // AI hint first (6 Dec 2026): does the photo show something that fits the project?
+  // Only a hint for donors, it never blocks publishing. If the model cannot load, we go on without it.
+  let ai;
+  out.textContent = 'AI check: does the photo fit the project? The first time this loads a 23 MB model...';
+  try {
+    const r = await aiCheck(p.photo, p.project);
+    ai = { model: 'mobileclip_s0', sees: r.sees, p: r.p, verdict: r.verdict };
+    p.ai = ai;
+  } catch (e) { ai = undefined; }
   out.textContent = 'Creating the zero-knowledge proof...';
   const [la, lo] = coordInts(p.latitude, p.longitude);
-  const c = claimParams(project);
+  const c = claimParams({ site });
   const input = { lat: la.toString(), lon: lo.toString(), salt: p.loc.salt, commitment: p.loc.commitment,
     centerLat: c.centerLat.toString(), centerLon: c.centerLon.toString(), cosK: c.cosK.toString(), radius: c.radius.toString() };
   let zk;
@@ -691,9 +1016,12 @@ async function publishZk(id) {
   }
   out.textContent = 'Publishing the proof on the blockchain... about 10 to 30 seconds.';
   try {
-    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, proof: zk.proof, pub: zk.publicSignals });
+    // Disclose switch (team decision, 6 Dec 2026): with "disclose" a small copy of the photo,
+    // the time and the exact location are published too. This is public and permanent.
+    const disclose = discloseChoice[id] ? { photo: await smallPhoto(p.photo), time: p.capturedAt, lat: p.latitude, lon: p.longitude } : undefined;
+    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? site : undefined, proof: zk.proof, pub: zk.publicSignals, disclose, ai });
     const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
-    p.zk = { tx: r.tx };
+    p.zk = { tx: r.tx, disclosed: !!disclose };
     saveProofs(list);
     openDetail(id);
     toast('Proof published');
@@ -702,6 +1030,34 @@ async function publishZk(id) {
     out.textContent = 'Publishing failed: ' + chainError(e);
     btn.disabled = false;
   }
+}
+// Small copy of the photo for "disclose" (about 20 to 40 KB, so it fits into one transaction).
+const discloseChoice = {};
+function smallPhoto(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 360 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+function setDisclose(id, on) {
+  discloseChoice[id] = on;
+  document.getElementById('dcNo').classList.toggle('on', !on);
+  document.getElementById('dcYes').classList.toggle('on', on);
+}
+function aiText(a) {
+  const what = 'Looks like ' + esc(a.sees) + ' (' + a.p + ' %)';
+  if (a.verdict === 'fits') return what + ', fits the project';
+  if (a.verdict === 'not') return what + ', does not seem to fit the project';
+  if (a.verdict === 'unclear') return what + ', unclear';
+  return what;
 }
 function donorLink(p) { return new URL('donor.html?tx=' + p.zk.tx, location.href).href; }
 async function copyDonorLink(id) {
@@ -736,7 +1092,7 @@ function infoBlock(p) {
     <div class="group">
       <div class="kv"><span>Project</span><span>${p.project}</span></div>
       <div class="kv"><span>Time</span><span>${fmtLong(p.capturedAt)}</span></div>
-      <div class="kv"><span>Location</span><span>${p.latitude}, ${p.longitude}<br><small style="color:var(--fg2)">accuracy about ${p.accuracy} m</small> <a href="${map}" target="_blank" rel="noopener">Show map</a></span></div>
+      ${p.latitude == null ? '' : `<div class="kv"><span>Location</span><span>${p.latitude}, ${p.longitude}<br><small style="color:var(--fg2)">accuracy about ${p.accuracy} m</small> <a href="${map}" target="_blank" rel="noopener">Show map</a></span></div>`}
       <div class="kv"><span>Taken by</span><span>${p.capturedBy}</span></div>
       ${p.chain ? `<div class="kv"><span>Blockchain</span><span><a href="${CHAIN.explorer}/tx/${p.chain.tx}" target="_blank" rel="noopener">View on Etherscan</a></span></div>` : ''}
     </div>
@@ -760,7 +1116,7 @@ async function renderList() {
     '<div class="hdr">Latest proofs</div><div class="group">' + items.map((p, i) => `
       <button class="cell" onclick="openDetail('${p.id}')">
         ${p.photo ? `<img class="thumb" src="${p.photo}" alt="">` : '<span class="thumb"></span>'}
-        <span class="txt"><b>${fmt(p.capturedAt)}</b><small>by ${p.capturedBy}, ${checks[i] ? 'verified' : 'changed after saving'}</small></span>
+        <span class="txt"><b>${p.kind === 'receipt' ? 'Receipt, ' : ''}${fmt(p.capturedAt)}</b><small>by ${p.capturedBy}, ${checks[i] ? 'verified' : 'changed after saving'}</small></span>
         ${checks[i] ? ICON_OK : ICON_BAD}${CHEV}
       </button>`).join('') + '</div>';
 }
@@ -790,11 +1146,20 @@ async function openDetail(id) {
 
 // Section in the detail view: share the location claim with donors.
 function zkSection(p) {
+  if (p.kind === 'receipt') return `
+    <div class="hdr">Donation website</div>
+    <div class="group">
+      <div class="kv"><span>Public</span><span>Only the fingerprint (hash) and the time. The receipt stays on this device.</span></div>
+      <div class="kv"><span>Website</span><span><a href="${websiteLink(p.project)}" target="_blank" rel="noopener">Open project on website</a></span></div>
+    </div>`;
   if (p.zk) return `
     <div class="hdr">Public proof for donors</div>
     <div class="group">
       <div class="kv"><span>Claim</span><span>Photo taken within 1 km of the project site</span></div>
-      <div class="kv"><span>Donor page</span><span><a href="${donorLink(p)}" target="_blank" rel="noopener">Open proof on website</a></span></div>
+      ${p.ai ? `<div class="kv"><span>AI hint</span><span>${aiText(p.ai)}</span></div>` : ''}
+      <div class="kv"><span>Shared</span><span>${p.zk.disclosed ? 'Disclosed: small photo, time and exact location are public' : 'Not disclosed: only the claim and the time are public'}</span></div>
+      <div class="kv"><span>Website</span><span><a href="${websiteLink(p.project)}" target="_blank" rel="noopener">Open project on donation website</a></span></div>
+      <div class="kv"><span>Check</span><span><a href="${donorLink(p)}" target="_blank" rel="noopener">Check this proof step by step</a></span></div>
       <div class="kv"><span>Blockchain</span><span><a href="${CHAIN.explorer}/tx/${p.zk.tx}" target="_blank" rel="noopener">View on Etherscan</a></span></div>
     </div>
     <div style="height:12px"></div>
@@ -802,7 +1167,12 @@ function zkSection(p) {
   if (!p.loc) return '<p class="foot">The location proof is only available for photos taken after this update.</p>';
   return `
     <div class="hdr">Public proof for donors</div>
-    <p class="foot" style="margin-top:0;margin-bottom:12px">Proves that the photo was taken within 1 km of the project site, without showing the exact location, the photo or who took it.</p>
+    <p class="foot" style="margin-top:0;margin-bottom:12px">Proves that the photo was taken within 1 km of the project site. Then it appears on the donation website by itself. Choose what donors may see:</p>
+    <div class="choice">
+      <button id="dcNo" class="${discloseChoice[p.id] ? '' : 'on'}" onclick="setDisclose('${p.id}', false)"><b>No disclose</b>Only the claim and the time</button>
+      <button id="dcYes" class="${discloseChoice[p.id] ? 'on' : ''}" onclick="setDisclose('${p.id}', true)"><b>Disclose</b>Also photo, time and exact location</button>
+    </div>
+    <p class="foot" style="margin-top:0;margin-bottom:12px">Disclose is public and permanent. Only use photos without people. Before publishing, an AI on this phone checks whether the photo fits the project; donors see the result as a hint.</p>
     <button class="btn" id="zkBtn" onclick="publishZk('${p.id}')">Publish Proof on Website</button>
     <p class="foot" id="zkMsg"></p>`;
 }
@@ -833,7 +1203,7 @@ function renderArchive() {
 }
 
 /* ---------- 8. Start ---------- */
-if (currentUser) goHome(); else reset('login');
+if (currentUser) { goHome(); if (LINK_PROJECT) openProjects('proof'); } else reset('login');
 document.getElementById('loginName').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 if (!window.isSecureContext) alert('This page is not opened via https://. Camera, location and hashing will not work.');
 </script>
