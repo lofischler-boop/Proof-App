@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf7f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Proof</title>
 <!--
@@ -213,6 +216,90 @@
          background:rgba(17,20,24,.92);color:#fff;padding:11px 18px;border-radius:22px;font-size:15px;opacity:0;
          transition:.3s;pointer-events:none;z-index:20;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ===================================================================
+     Design v2: OpenCharities style (feedback Thijs, 6 Dec 2026)
+     Only the look changes. Every function (photo, SHA-256, Sepolia, ZKP) is untouched.
+     Colours and shapes follow the OpenCharities website: purple, cream background,
+     pill buttons with a dark offset shadow, white cards with a thick dark border.
+     To go back to the old look, delete this block (old version: release v1).
+     =================================================================== */
+  :root{
+    --bg:#faf7f2; --card:#ffffff; --fg:#36343a; --fg2:#6b6870; --sep:#e6e1d8; --fill:#f1ecfa;
+    --accent:#5b3e96; --accent-dark:#4a3180; --ink:#36343a;
+    --ok:#2f9e6a; --ok-soft:#dcf7e8; --bad:#d64545; --bad-soft:#fde7e4;
+    --lav:#cbb8f6; --sky:#c6d6fb; --mint:#a9efc6; --sun:#f6dc7a;
+    --font:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --display:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  html,body{background:linear-gradient(120deg,#faf7f2 0%,#eef7ef 45%,#ece6fb 100%);color:var(--fg)}
+  .phone{background:var(--bg);box-shadow:0 0 0 11px var(--ink),0 30px 80px rgba(54,52,58,.30)}
+  .screen{background:var(--bg)}
+
+  /* Top bar */
+  .nav{background:rgba(250,247,242,.94);border-bottom:2px solid var(--ink)}
+  .nav .mid{font-weight:700}
+  .nav .l,.nav .r{color:var(--accent);font-weight:600}
+
+  /* Headings: bold, dark, with purple accent */
+  .title{font-weight:800;color:var(--fg)}
+  .hero{background:linear-gradient(135deg,var(--bg) 35%,#e6f6ea 70%,#e4dafa 100%);border-bottom:2px solid var(--ink);padding-bottom:22px}
+  .hero h1{font-weight:800}
+  .hero h1 #hello{color:var(--accent)}
+  .hdr{color:var(--fg2);letter-spacing:.08em}
+  .logo{border-radius:50%;background:var(--accent);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .pill{background:#fff;border:2px solid var(--ink);box-shadow:none;border-radius:999px}
+  .pill .n{background:var(--accent)}
+
+  /* Section lines */
+  .sec{font-weight:500}
+  .sec b{color:var(--accent)}
+  .dots{background-image:none;height:2px;background:var(--ink);opacity:.15}
+
+  /* Cards: white, thick dark border, coloured offset shadow */
+  .bcard{background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:6px 7px 0 var(--lav);transition:transform .12s,box-shadow .12s}
+  .bcard:nth-of-type(2n){box-shadow:6px 7px 0 var(--mint)}
+  .bcard:active{transform:translate(4px,5px);box-shadow:2px 2px 0 var(--lav)}
+  .band{border-bottom:2px solid var(--ink)}
+  .band::before{background:rgba(255,255,255,.45)}
+  .band::after{background:rgba(255,255,255,.3)}
+  .band .tag{background:#fff;border:2px solid var(--ink);border-radius:999px;color:var(--fg)}
+  .bbody h3{font-weight:700}
+  .brow{color:var(--fg)}
+  .go{background:var(--accent);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .ecard{background:#fff;border:2px solid var(--ink)}
+  .ecard b{color:var(--accent)}
+
+  /* Lists and detail boxes */
+  .group,.hashbox,.empty{background:#fff;border:2px solid var(--ink);border-radius:20px}
+  .cell:active{background:var(--fill)}
+  .thumb{border:1.5px solid var(--ink)}
+  .photo{border:2px solid var(--ink);box-shadow:6px 7px 0 var(--lav)}
+  .kv a,a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+  .banner{border:2px solid var(--ink);border-radius:18px}
+  .banner.arch{background:#fff}
+  .status.arch{background:var(--fill);color:var(--accent)}
+
+  /* Buttons: pill shape, purple, dark offset shadow (like "Book a demo") */
+  .btn{border-radius:999px;background:var(--accent);color:#fff;font-weight:700;border:2px solid var(--ink);
+       box-shadow:4px 5px 0 var(--ink);transition:transform .1s,box-shadow .1s;width:calc(100% - 48px);margin:0 24px}
+  .btn:active{background:var(--accent-dark);transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.plain{background:#fff;color:var(--fg);box-shadow:none}
+  .btn.plain:active{transform:none;background:var(--fill)}
+  .btn.danger{background:#fff;color:var(--bad);box-shadow:none}
+  .btn:disabled{opacity:.5}
+
+  /* Bottom tab bar */
+  .tabbar{background:rgba(250,247,242,.95);border-top:2px solid var(--ink)}
+  .tabbar button.on{color:var(--accent)}
+
+  /* Saved screen */
+  .done .ring{background:var(--accent);border:2px solid var(--ink);box-shadow:4px 5px 0 var(--mint)}
+
+  /* Camera stays dark, only the shutter gets the purple accent */
+  #s-camera{background:#1e1b24}
+  .shutter i{background:#fff;box-shadow:inset 0 0 0 4px var(--accent)}
+  .toast{background:var(--ink);border-radius:999px}
 </style>
 </head>
 <body>
@@ -222,7 +309,7 @@
   <section class="screen" id="s-login">
     <div style="height:calc(80px + env(safe-area-inset-top))"></div>
     <div style="display:flex;justify-content:center;margin-bottom:18px">
-      <div style="width:80px;height:80px;border-radius:22px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 12px 30px rgba(0,122,255,.3)">
+      <div style="width:80px;height:80px;border-radius:22px;display:grid;place-items:center;color:#fff;border-radius:50%;background:#5b3e96;border:2px solid #36343a;box-shadow:5px 6px 0 #cbb8f6">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
       </div>
     </div>
@@ -252,13 +339,13 @@
     <div class="sec"><b>Capture:</b> New proof</div>
     <div class="dots"></div>
     <button class="bcard" onclick="openProjects('proof')">
-      <div class="band" style="background:#cfe7fb"><span id="illProof"></span></div>
+      <div class="band" style="background:#e4dafa"><span id="illProof"></span></div>
       <div class="bbody"><h3>Take proof photo</h3><div class="brow"><span>Choose project</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
     </button>
     <div class="sec"><b>Check:</b> Saved proofs</div>
     <div class="dots"></div>
     <button class="bcard" onclick="openProjects('verify')">
-      <div class="band" style="background:#d3f2dc"><span id="illVerify"></span></div>
+      <div class="band" style="background:#d6f6e3"><span id="illVerify"></span></div>
       <div class="bbody"><h3>Verify proofs</h3><div class="brow"><span id="countAll"></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></div></div>
     </button>
     <div class="grow"></div>
@@ -353,14 +440,14 @@ const CHAIN = {
 // Fixed projects in v1 (example projects, to be replaced with real ones from OpenCharities).
 const PROJECTS = [
   { name: 'Digital Classroom Pokhara', desc: 'Laptops for a primary school', country: 'Nepal', site: { lat: 28.2096, lon: 83.9856 },
-    color: '#6e56cf', band: '#e6defb', prop: 'laptop', icon: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
+    color: '#5b3e96', band: '#e4dafa', prop: 'laptop', icon: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
   { name: 'Books for Kibera', desc: 'School books for a learning centre', country: 'Kenya', site: { lat: -1.3133, lon: 36.7876 },
-    color: '#e3832f', band: '#fde2c7', prop: 'book', icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
+    color: '#c98a1c', band: '#fbeeb8', prop: 'book', icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
   { name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
-    color: '#1f9aa8', band: '#c9eef1', prop: 'drop', icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
+    color: '#2f7fa8', band: '#dbe6fd', prop: 'drop', icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
   // Test project for the location claim, so that tests in Innsbruck show a check mark.
   { name: 'Test Site SOWI Innsbruck', desc: 'Test project for the location proof', country: 'Austria', site: { lat: 47.2650, lon: 11.3995 },
-    color: '#d6455d', band: '#fbdbe1', prop: 'camera', icon: '' }
+    color: '#2f9e6a', band: '#d6f6e3', prop: 'camera', icon: '' }
 ];
 
 // Public claim of every project: "each photo is taken within 1 km of the project site".
@@ -470,8 +557,8 @@ function renderHome() {
   document.getElementById('hello').textContent = currentUser;
   document.getElementById('countAll').textContent = n + ' proof' + (n === 1 ? '' : 's');
   document.getElementById('archCount').textContent = a ? ' (' + a + ')' : '';
-  document.getElementById('illProof').innerHTML = figure('#2f7fd1', 'camera');
-  document.getElementById('illVerify').innerHTML = figure('#2e9d58', 'shield');
+  document.getElementById('illProof').innerHTML = figure('#5b3e96', 'camera');
+  document.getElementById('illVerify').innerHTML = figure('#2f9e6a', 'shield');
 }
 
 /* ---------- 5. Project cards (for Proof and for Verify) ---------- */
