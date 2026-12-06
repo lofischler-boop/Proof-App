@@ -85,8 +85,8 @@
   .ev .kv span:first-child{width:92px;flex:none;color:var(--fg2)}
   .ev .kv span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
   .ev img{display:block;max-width:100%;border-radius:14px;border:2px solid var(--ink);margin-top:10px}
-  .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid var(--ink)}
-  .badge.ok{background:var(--ok-soft)} .badge.bad{background:var(--bad-soft)} .badge.wait{background:#fff}
+  .badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid var(--ink)}
+  .badge.ok{background:var(--ok-soft)} .badge.warn{background:#fdf0c4} .badge.bad{background:var(--bad-soft)} .badge.wait{background:#fff}
   .note{background:#fff;border:2px dashed #bdb6c6;border-radius:18px;padding:14px 16px;font-size:14px;color:var(--fg2);margin-top:16px}
   .empty{color:var(--fg2);padding:16px 0}
   footer{max-width:1080px;margin:0 auto;padding:10px 20px 40px;color:var(--fg2);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
@@ -375,6 +375,14 @@ function renderList() {
     <div class="note">How the proof level works in this prototype (assumption): ${Object.keys(WEIGHTS).map(k => TYPE_NAME[k] + ' ' + WEIGHTS[k] + '\u00a0%').join(', ')}. Each type counts once, so a project reaches 100 % when all three are there.</div>`;
 }
 
+// AI hint from the NGO app (MobileCLIP on the phone). Only a hint: it can be wrong, and it was made by the NGO's own app.
+function aiRow(a) {
+  if (!a || typeof a.sees !== 'string') return '';
+  const what = 'Looks like ' + esc(a.sees) + (typeof a.p === 'number' ? ' (' + a.p + '\u00a0%)' : '');
+  const badge = a.fits === true ? '<span class="badge ok">fits the project</span>'
+    : a.fits === false ? '<span class="badge warn">does not seem to fit</span>' : '';
+  return `<div class="kv"><span>AI hint</span><span>${what} ${badge}<br><small class="muted">Automatic check on the NGO's phone. Can be wrong, not a proof.</small></span></div>`;
+}
 function proofCard(r) {
   const d = r.d, links = `<a href="${CHAIN.explorer}/tx/${r.tx.hash}" target="_blank" rel="noopener">Blockchain record</a>`;
   if (r.type === 'photo') {
@@ -385,6 +393,7 @@ function proofCard(r) {
       ${dis && dis.photo && /^data:image\/jpeg;base64,/.test(dis.photo) ? `<img src="${dis.photo}" alt="Disclosed proof photo">` : ''}
       ${r.photoTime ? `<div class="kv"><span>Photo stored</span><span>${fmt(dis && dis.time || r.photoTime)}</span></div>` : ''}
       ${dis && typeof dis.lat === 'number' ? `<div class="kv"><span>Location</span><span>${dis.lat}, ${dis.lon} <a href="https://www.openstreetmap.org/?mlat=${dis.lat}&mlon=${dis.lon}#map=16/${dis.lat}/${dis.lon}" target="_blank" rel="noopener">Map</a></span></div>` : ''}
+      ${aiRow(d.ai)}
       <div class="kv"><span>Shared</span><span>${dis ? 'Disclosed by the NGO: photo, time and exact location are public' : 'Not disclosed: the photo, the exact location and the people stay with the NGO'}</span></div>
       <div class="kv"><span>Check</span><span><a href="donor.html?tx=${r.tx.hash}" target="_blank" rel="noopener">Step by step</a> &nbsp; ${links}</span></div>
     </div>`;

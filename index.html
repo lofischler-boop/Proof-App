@@ -505,6 +505,9 @@
 <!-- Zero-knowledge proof tools: snarkjs (creates proofs) and Poseidon (ZKP-friendly hash) -->
 <script src="zk/snarkjs.min.js"></script>
 <script src="zk/poseidon.js"></script>
+<!-- AI photo hint: does the photo fit the project? Runs on the phone (MobileCLIP S0), only a hint -->
+<script src="ai/labels.js"></script>
+<script src="ai/check.js"></script>
 
 <script>
 /* ---------- 0. Blockchain settings (Ethereum Sepolia testnet) ---------- */
@@ -988,6 +991,15 @@ async function publishZk(id) {
   if (typeof snarkjs === 'undefined') { out.textContent = 'The proof tools could not be loaded.'; return; }
   btn.disabled = true;
   out.className = 'foot';
+  // AI hint first (6 Dec 2026): does the photo show something that fits the project?
+  // Only a hint for donors, it never blocks publishing. If the model cannot load, we go on without it.
+  let ai;
+  out.textContent = 'AI check: does the photo fit the project? The first time this loads a 23 MB model...';
+  try {
+    const r = await aiCheck(p.photo, p.project);
+    ai = { model: 'mobileclip_s0', sees: r.sees, p: r.p, fits: r.fits };
+    p.ai = ai;
+  } catch (e) { ai = undefined; }
   out.textContent = 'Creating the zero-knowledge proof...';
   const [la, lo] = coordInts(p.latitude, p.longitude);
   const c = claimParams({ site });
@@ -1007,7 +1019,7 @@ async function publishZk(id) {
     // Disclose switch (team decision, 6 Dec 2026): with "disclose" a small copy of the photo,
     // the time and the exact location are published too. This is public and permanent.
     const disclose = discloseChoice[id] ? { photo: await smallPhoto(p.photo), time: p.capturedAt, lat: p.latitude, lon: p.longitude } : undefined;
-    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? site : undefined, proof: zk.proof, pub: zk.publicSignals, disclose });
+    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? site : undefined, proof: zk.proof, pub: zk.publicSignals, disclose, ai });
     const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
     p.zk = { tx: r.tx, disclosed: !!disclose };
     saveProofs(list);
@@ -1039,6 +1051,12 @@ function setDisclose(id, on) {
   discloseChoice[id] = on;
   document.getElementById('dcNo').classList.toggle('on', !on);
   document.getElementById('dcYes').classList.toggle('on', on);
+}
+function aiText(a) {
+  const what = 'Looks like ' + esc(a.sees) + ' (' + a.p + ' %)';
+  if (a.fits === true) return what + ', fits the project';
+  if (a.fits === false) return what + ', does not seem to fit the project';
+  return what;
 }
 function donorLink(p) { return new URL('donor.html?tx=' + p.zk.tx, location.href).href; }
 async function copyDonorLink(id) {
@@ -1137,6 +1155,7 @@ function zkSection(p) {
     <div class="hdr">Public proof for donors</div>
     <div class="group">
       <div class="kv"><span>Claim</span><span>Photo taken within 1 km of the project site</span></div>
+      ${p.ai ? `<div class="kv"><span>AI hint</span><span>${aiText(p.ai)}</span></div>` : ''}
       <div class="kv"><span>Shared</span><span>${p.zk.disclosed ? 'Disclosed: small photo, time and exact location are public' : 'Not disclosed: only the claim and the time are public'}</span></div>
       <div class="kv"><span>Website</span><span><a href="${websiteLink(p.project)}" target="_blank" rel="noopener">Open project on donation website</a></span></div>
       <div class="kv"><span>Check</span><span><a href="${donorLink(p)}" target="_blank" rel="noopener">Check this proof step by step</a></span></div>
@@ -1152,7 +1171,7 @@ function zkSection(p) {
       <button id="dcNo" class="${discloseChoice[p.id] ? '' : 'on'}" onclick="setDisclose('${p.id}', false)"><b>No disclose</b>Only the claim and the time</button>
       <button id="dcYes" class="${discloseChoice[p.id] ? 'on' : ''}" onclick="setDisclose('${p.id}', true)"><b>Disclose</b>Also photo, time and exact location</button>
     </div>
-    <p class="foot" style="margin-top:0;margin-bottom:12px">Disclose is public and permanent. Only use photos without people.</p>
+    <p class="foot" style="margin-top:0;margin-bottom:12px">Disclose is public and permanent. Only use photos without people. Before publishing, an AI on this phone checks whether the photo fits the project; donors see the result as a hint.</p>
     <button class="btn" id="zkBtn" onclick="publishZk('${p.id}')">Publish Proof on Website</button>
     <p class="foot" id="zkMsg"></p>`;
 }
