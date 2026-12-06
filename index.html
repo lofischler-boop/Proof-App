@@ -371,6 +371,7 @@
       <small>Welcome back</small>
       <h1>Hello, <span id="hello"></span></h1>
       <p>Document and check the use of donations with photo proofs.</p>
+      <p id="linkInfo" style="margin-top:8px;font-weight:700;color:var(--accent)"></p>
     </div>
     <div class="sec"><b>Capture:</b> New proof</div>
     <div class="dots"></div>
@@ -423,7 +424,7 @@
     <div style="height:24px"></div>
     <button class="btn" onclick="anotherPhoto()">Take Another Photo</button>
     <div style="height:10px"></div>
-    <button class="btn plain" onclick="goHome()">Done</button>
+    <button class="btn plain" onclick="showNewProof()">Done</button>
   </section>
 
   <!-- Latest proofs of one project -->
@@ -493,15 +494,20 @@ const CHAIN = {
 
 // Fixed projects in v1 (example projects, to be replaced with real ones from OpenCharities).
 const PROJECTS = [
-  { name: 'Digital Classroom Pokhara', desc: 'Laptops for a primary school', country: 'Nepal', site: { lat: 28.2096, lon: 83.9856 },
+  { slug: 'pokhara', name: 'Digital Classroom Pokhara', desc: 'Laptops for a primary school', country: 'Nepal', site: { lat: 28.2096, lon: 83.9856 },
     color: '#5b3e96', band: '#e4dafa', prop: 'laptop', icon: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
-  { name: 'Books for Kibera', desc: 'School books for a learning centre', country: 'Kenya', site: { lat: -1.3133, lon: 36.7876 },
+  { slug: 'kibera', name: 'Books for Kibera', desc: 'School books for a learning centre', country: 'Kenya', site: { lat: -1.3133, lon: 36.7876 },
     color: '#c98a1c', band: '#fbeeb8', prop: 'book', icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
-  { name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
+  { slug: 'kano', name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
     color: '#2f7fa8', band: '#dbe6fd', prop: 'drop', icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
   // Test project for the location claim, so that tests in Innsbruck show a check mark.
-  { name: 'Test Site SOWI Innsbruck', desc: 'Test project for the location proof', country: 'Austria', site: { lat: 47.2650, lon: 11.3995 },
-    color: '#2f9e6a', band: '#d6f6e3', prop: 'camera', icon: '' }
+  { slug: 'sowi', name: 'Test Site SOWI Innsbruck', desc: 'Test project for the location proof', country: 'Austria', site: { lat: 47.2650, lon: 11.3995 },
+    color: '#2f9e6a', band: '#d6f6e3', prop: 'camera', icon: '' },
+  // Test project for anyone, anywhere: its site is set where the first photo is taken (stored on this phone).
+  // Not announced in advance, so it only shows how the flow works. It is not a real claim.
+  { slug: 'here', name: 'Test Site (your location)', desc: 'Test project: the site is where you take the first photo', country: 'Test',
+    site: JSON.parse(localStorage.getItem('oc-test-site') || 'null'), test: true,
+    color: '#c98a1c', band: '#fbeeb8', prop: 'camera', icon: '' }
 ];
 
 // Public claim of every project: "each photo is taken within 1 km of the project site".
@@ -511,6 +517,10 @@ const CLAIM_RADIUS_M = 1000;
 const STORAGE_KEY = 'oc-proofs-v1';
 let currentUser = localStorage.getItem('oc-user') || null;
 let currentProject = null;
+// Direct link per project (feedback Thijs, 6 Dec 2026), e.g. index.html?project=pokhara
+// Opens the camera for this project right away. Other projects are not shown.
+const LINK_PROJECT = PROJECTS.find(p => p.slug === new URLSearchParams(location.search).get('project')) || null;
+let lastProofId = null;
 let projectMode = 'proof';   // 'proof' = open camera, 'verify' = show proofs
 let stream = null;
 let stack = [];
@@ -599,6 +609,7 @@ function login() {
   currentUser = name;
   localStorage.setItem('oc-user', name);
   goHome();
+  if (LINK_PROJECT) openProjects('proof');
 }
 function logout() {
   if (!confirm('Sign out?')) return;
@@ -609,6 +620,7 @@ function logout() {
 function renderHome() {
   const n = active().length, a = archived().length;
   document.getElementById('hello').textContent = currentUser;
+  if (LINK_PROJECT) document.getElementById('linkInfo').textContent = 'Project: ' + LINK_PROJECT.name;
   document.getElementById('countAll').textContent = n + ' proof' + (n === 1 ? '' : 's');
   document.getElementById('archCount').textContent = a ? ' (' + a + ')' : '';
   document.getElementById('illProof').innerHTML = figure('#5b3e96', 'camera');
@@ -617,7 +629,11 @@ function renderHome() {
 
 /* ---------- 5. Project cards (for Proof and for Verify) ---------- */
 
-function openProjects(mode) { projectMode = mode; renderProjects(); push('projects'); }
+function openProjects(mode) {
+  projectMode = mode;
+  if (LINK_PROJECT) { pickProject(PROJECTS.indexOf(LINK_PROJECT)); return; }   // direct link: skip the project list
+  renderProjects(); push('projects');
+}
 
 function renderProjects() {
   const proofs = active();
@@ -754,6 +770,13 @@ async function capture() {
     return;
   }
 
+  // Test project: the first photo sets the site (rounded to about 100 m). Does not change the hashed data.
+  const proj = PROJECTS.find(x => x.name === currentProject);
+  if (proj && proj.test && !proj.site) {
+    proj.site = { lat: Number(pos.coords.latitude.toFixed(3)), lon: Number(pos.coords.longitude.toFixed(3)) };
+    try { localStorage.setItem('oc-test-site', JSON.stringify(proj.site)); } catch (e) {}
+  }
+
   // Step 3: build the data package.
   const proof = {
     id: 'p' + Date.now(),
@@ -798,6 +821,7 @@ async function capture() {
   // Step 6: store the proof on the phone (no preview, no editing afterwards).
   const list = loadProofs();
   list.unshift(proof);
+  lastProofId = proof.id;
   try { saveProofs(list); }
   catch (e) {
     msg.className = 'cam-status err';
@@ -813,7 +837,9 @@ async function capture() {
   reset('saved');
   loaderHide();
 }
-function anotherPhoto() { goHome(); projectMode = 'proof'; renderProjects(); push('projects'); openCamera(); }
+function anotherPhoto() { goHome(); openProjects('proof'); if (!LINK_PROJECT) openCamera(); }
+// "Done" after saving: go home and open the proof that was just taken (feedback Thijs, 6 Dec 2026).
+function showNewProof() { goHome(); if (lastProofId) openDetail(lastProofId); }
 
 /* ---------- 6b. Blockchain ---------- */
 
@@ -857,6 +883,7 @@ async function publishZk(id) {
   const p = list.find(x => x.id === id);
   const project = PROJECTS.find(x => x.name === p.project);
   if (!p.loc || !p.chain) { out.textContent = 'This proof was taken before the location proof existed.'; return; }
+  if (!project || !project.site) { out.textContent = 'This project has no site yet.'; return; }
   if (typeof snarkjs === 'undefined') { out.textContent = 'The proof tools could not be loaded.'; return; }
   btn.disabled = true;
   out.className = 'foot';
@@ -876,7 +903,7 @@ async function publishZk(id) {
   }
   out.textContent = 'Publishing the proof on the blockchain... about 10 to 30 seconds.';
   try {
-    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, proof: zk.proof, pub: zk.publicSignals });
+    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? project.site : undefined, proof: zk.proof, pub: zk.publicSignals });
     const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
     p.zk = { tx: r.tx };
     saveProofs(list);
@@ -1018,7 +1045,7 @@ function renderArchive() {
 }
 
 /* ---------- 8. Start ---------- */
-if (currentUser) goHome(); else reset('login');
+if (currentUser) { goHome(); if (LINK_PROJECT) openProjects('proof'); } else reset('login');
 document.getElementById('loginName').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 if (!window.isSecureContext) alert('This page is not opened via https://. Camera, location and hashing will not work.');
 </script>

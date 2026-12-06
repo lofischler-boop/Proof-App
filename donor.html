@@ -189,7 +189,10 @@ async function checkProof(txId) {
   renderSteps(states, notes);
 
   // 4. Public claim numbers match the project's announced claim
-  const project = PROJECTS.find(p => p.name === data.project);
+  // Test project of the app: its site is set by the tester and travels with the proof (not announced in advance).
+  const project = PROJECTS.find(p => p.name === data.project)
+    || (data.project === 'Test Site (your location)' && data.site && typeof data.site.lat === 'number'
+        ? { name: data.project, country: 'Test', site: { lat: data.site.lat, lon: data.site.lon }, test: true } : null);
   if (!project) return fail(states, notes, 3, 'Unknown project.');
   const c = claimParams(project);
   const expected = [c.centerLat, c.centerLon, c.cosK, c.radius].map(String);
@@ -207,6 +210,7 @@ async function checkProof(txId) {
       <span class="muted">${esc(project.name)}, ${esc(project.country)}${refBlock ? ', ' + fmt(refBlock.timestamp) : ''}</span></div></div>
     <div class="card">
       <div class="row"><span>What you know</span><span>The photo for this project was taken within ${CLAIM_RADIUS_M / 1000} km of the site, and its data has not changed since it was stored on the blockchain.</span></div>
+      ${project.test ? '<div class="row"><span>Test only</span><span>This is the test project: the site was set by the tester and was not announced before the donation. Real projects announce their site in advance.</span></div>' : ''}
       <div class="row"><span>What stays private</span><span>The exact location, the photo, the people in it and the staff member who took it.</span></div>
       <div class="row"><span>Blockchain</span><span><a href="${CHAIN.explorer}/tx/${data.ref}" target="_blank" rel="noopener">Photo record</a> &nbsp; <a href="${CHAIN.explorer}/tx/${txId}" target="_blank" rel="noopener">Proof record</a></span></div>
     </div>`;
