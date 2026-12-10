@@ -551,6 +551,7 @@ const CLAIM_RADIUS_M = 1000;
 // and shows it next to the project. These links open the project there.
 function websiteLink(projectName) {
   const pr = PROJECTS.find(x => x.name === projectName);
+  if (pr && pr.test) return new URL('project.html', location.href).href;   // project page with proof (v4, 10 Dec 2026)
   return new URL('donate.html' + (pr ? '?project=' + pr.slug : ''), location.href).href;
 }
 
@@ -603,6 +604,13 @@ function randomSalt() {
   return BigInt('0x' + [...b].map(x => x.toString(16).padStart(2, '0')).join(''));
 }
 const hex32 = n => BigInt(n).toString(16).padStart(64, '0');
+// Distance between two points in metres (for disclosed photos, checked openly instead of with a ZKP).
+function distanceM(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
 
 /* ---------- 3. Navigation ---------- */
 
@@ -988,7 +996,7 @@ async function publishZk(id) {
   if (!p.loc || !p.chain) { out.textContent = 'This proof was taken before the location proof existed.'; return; }
   const site = project && project.test ? p.testSite : project && project.site;
   if (!site) { out.textContent = 'No project site known for this proof.'; return; }
-  if (typeof snarkjs === 'undefined') { out.textContent = 'The proof tools could not be loaded.'; return; }
+  if (!discloseChoice[id] && typeof snarkjs === 'undefined') { out.textContent = 'The proof tools could not be loaded.'; return; }
   btn.disabled = true;
   out.className = 'foot';
   // AI hint first (6 Dec 2026): does the photo show something that fits the project?
@@ -1000,6 +1008,28 @@ async function publishZk(id) {
     ai = { model: 'mobileclip_s0', sees: r.sees, p: r.p, verdict: r.verdict };
     p.ai = ai;
   } catch (e) { ai = undefined; }
+
+  // Disclose (feedback Rorik, 10 Dec 2026): if photo, time and place are public anyway, no ZKP is needed.
+  // The donation website checks the distance to the project site openly.
+  if (discloseChoice[id]) {
+    const dist = Math.round(distanceM({ lat: p.latitude, lon: p.longitude }, site));
+    out.textContent = (dist <= CLAIM_RADIUS_M ? 'Taken ' + dist + ' m from the project site. ' : 'Warning: taken ' + dist + ' m from the project site, donors will see that it is outside 1 km. ')
+      + 'Publishing photo, time and place on the blockchain... about 10 to 30 seconds.';
+    try {
+      const payload = JSON.stringify({ t: 'oc-photo-disclosed-v1', ref: p.chain.tx, project: p.project, site,
+        photo: await smallPhoto(p.photo), time: p.capturedAt, lat: p.latitude, lon: p.longitude, ai });
+      const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
+      p.zk = { tx: r.tx, disclosed: true, open: true };
+      saveProofs(list);
+      openDetail(id);
+      toast('Proof published');
+    } catch (e) {
+      out.style.color = 'var(--bad)';
+      out.textContent = 'Publishing failed: ' + chainError(e);
+      btn.disabled = false;
+    }
+    return;
+  }
   out.textContent = 'Creating the zero-knowledge proof...';
   const [la, lo] = coordInts(p.latitude, p.longitude);
   const c = claimParams({ site });
@@ -1016,12 +1046,10 @@ async function publishZk(id) {
   }
   out.textContent = 'Publishing the proof on the blockchain... about 10 to 30 seconds.';
   try {
-    // Disclose switch (team decision, 6 Dec 2026): with "disclose" a small copy of the photo,
-    // the time and the exact location are published too. This is public and permanent.
-    const disclose = discloseChoice[id] ? { photo: await smallPhoto(p.photo), time: p.capturedAt, lat: p.latitude, lon: p.longitude } : undefined;
-    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? site : undefined, proof: zk.proof, pub: zk.publicSignals, disclose, ai });
+    // No disclose: only the zero-knowledge proof and the time are public.
+    const payload = JSON.stringify({ t: 'oc-location-proof-v1', ref: p.chain.tx, project: p.project, site: project.test ? site : undefined, proof: zk.proof, pub: zk.publicSignals, ai });
     const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
-    p.zk = { tx: r.tx, disclosed: !!disclose };
+    p.zk = { tx: r.tx, disclosed: false };
     saveProofs(list);
     openDetail(id);
     toast('Proof published');
@@ -1062,8 +1090,9 @@ function aiText(a) {
 function donorLink(p) { return new URL('donor.html?tx=' + p.zk.tx, location.href).href; }
 async function copyDonorLink(id) {
   const p = loadProofs().find(x => x.id === id);
-  try { await navigator.clipboard.writeText(donorLink(p)); toast('Link copied'); }
-  catch (e) { prompt('Copy the link:', donorLink(p)); }
+  const url = p.zk.open ? websiteLink(p.project) : donorLink(p);
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); }
+  catch (e) { prompt('Copy the link:', url); }
 }
 
 /* ---------- 7. Lists, details and archive ---------- */
@@ -1155,11 +1184,11 @@ function zkSection(p) {
   if (p.zk) return `
     <div class="hdr">Public proof for donors</div>
     <div class="group">
-      <div class="kv"><span>Claim</span><span>Photo taken within 1 km of the project site</span></div>
+      <div class="kv"><span>Claim</span><span>${p.zk.open ? 'Photo, time and place are public, donors check the distance to the site themselves' : 'Photo taken within 1 km of the project site (zero-knowledge proof)'}</span></div>
       ${p.ai ? `<div class="kv"><span>AI hint</span><span>${aiText(p.ai)}</span></div>` : ''}
       <div class="kv"><span>Shared</span><span>${p.zk.disclosed ? 'Disclosed: small photo, time and exact location are public' : 'Not disclosed: only the claim and the time are public'}</span></div>
       <div class="kv"><span>Website</span><span><a href="${websiteLink(p.project)}" target="_blank" rel="noopener">Open project on donation website</a></span></div>
-      <div class="kv"><span>Check</span><span><a href="${donorLink(p)}" target="_blank" rel="noopener">Check this proof step by step</a></span></div>
+      ${p.zk.open ? '' : `<div class="kv"><span>Check</span><span><a href="${donorLink(p)}" target="_blank" rel="noopener">Check this proof step by step</a></span></div>`}
       <div class="kv"><span>Blockchain</span><span><a href="${CHAIN.explorer}/tx/${p.zk.tx}" target="_blank" rel="noopener">View on Etherscan</a></span></div>
     </div>
     <div style="height:12px"></div>
@@ -1169,8 +1198,8 @@ function zkSection(p) {
     <div class="hdr">Public proof for donors</div>
     <p class="foot" style="margin-top:0;margin-bottom:12px">Proves that the photo was taken within 1 km of the project site. Then it appears on the donation website by itself. Choose what donors may see:</p>
     <div class="choice">
-      <button id="dcNo" class="${discloseChoice[p.id] ? '' : 'on'}" onclick="setDisclose('${p.id}', false)"><b>No disclose</b>Only the claim and the time</button>
-      <button id="dcYes" class="${discloseChoice[p.id] ? 'on' : ''}" onclick="setDisclose('${p.id}', true)"><b>Disclose</b>Also photo, time and exact location</button>
+      <button id="dcNo" class="${discloseChoice[p.id] ? '' : 'on'}" onclick="setDisclose('${p.id}', false)"><b>No disclose</b>Only the claim and the time, checked with a ZKP</button>
+      <button id="dcYes" class="${discloseChoice[p.id] ? 'on' : ''}" onclick="setDisclose('${p.id}', true)"><b>Disclose</b>Photo, time and exact location are public, no ZKP needed</button>
     </div>
     <p class="foot" style="margin-top:0;margin-bottom:12px">Disclose is public and permanent. Only use photos without people. Before publishing, an AI on this phone checks whether the photo fits the project; donors see the result as a hint.</p>
     <button class="btn" id="zkBtn" onclick="publishZk('${p.id}')">Publish Proof on Website</button>

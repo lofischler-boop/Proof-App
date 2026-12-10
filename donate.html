@@ -249,6 +249,28 @@ async function checkPhoto(tx, d) {
   zkCache[tx.hash] = res;
   return res;
 }
+// Disclosed photo (10 Dec 2026): place is public, so the distance to the site is checked openly, no ZKP.
+function distanceM(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+async function checkOpen(tx, d) {
+  if (zkCache[tx.hash] !== undefined) return zkCache[tx.hash];
+  let res = { ok: false, why: 'Could not be checked' };
+  try {
+    const ref = await getRef(d.ref), project = projectOf(d), site = project && project.siteFor(d);
+    if (!ref) res.why = 'Original photo record not found';
+    else if (ref.from !== NGO_WALLET.toLowerCase()) res.why = 'Photo record not from the NGO wallet';
+    else if (typeof d.lat !== 'number' || !site) res.why = 'No place shared';
+    else {
+      const m = Math.round(distanceM({ lat: d.lat, lon: d.lon }, site));
+      res = m <= CLAIM_RADIUS_M ? { ok: true, photoTime: ref.time, dist: m } : { ok: false, why: 'Taken ' + m + ' m from the project site' };
+    }
+  } catch (e) {}
+  return (zkCache[tx.hash] = res);
+}
 function projectOf(d) {
   const p = PROJECTS.find(x => x.name === d.project);
   if (!p) return null;
@@ -266,6 +288,10 @@ async function load() {
       if (d.t === 'oc-location-proof-v1') {
         const c = await checkPhoto(tx, d);
         recs.push({ type: 'photo', tx, d, ok: c.ok, why: c.why, time: tx.time, photoTime: c.photoTime });
+      } else if (d.t === 'oc-photo-disclosed-v1') {
+        const c = await checkOpen(tx, d);
+        const dd = Object.assign({}, d, { disclose: { photo: d.photo, time: d.time, lat: d.lat, lon: d.lon } });
+        recs.push({ type: 'photo', tx, d: dd, ok: c.ok, why: c.why, time: tx.time, photoTime: c.photoTime, open: true, dist: c.dist });
       } else if (d.t === 'oc-receipt-v1') {
         recs.push({ type: 'receipt', tx, d, ok: true, time: tx.time });
       } else if (d.t === 'oc-payment-v1') {
@@ -369,7 +395,7 @@ function renderList() {
         ${money(p)}
         ${meter(pr)}${chips(pr)}
         ${mine ? `<div class="mine">✓ You donated ${euro(mine)} (simulated)</div>` : ''}
-        <div class="btns"><button class="btn" onclick="go('${p.slug}')">See proofs</button><button class="btn main" onclick="openSheet('${p.slug}')">Donate</button></div>
+        <div class="btns">${p.test ? '<a class="btn" href="project.html">See proofs</a>' : `<button class="btn" onclick="go('${p.slug}')">See proofs</button>`}<button class="btn main" onclick="openSheet('${p.slug}')">Donate</button></div>
       </div></div>`; }).join('')}
     </div>
     <div class="note">How the proof level works in this prototype (assumption): ${Object.keys(WEIGHTS).map(k => TYPE_NAME[k] + ' ' + WEIGHTS[k] + '\u00a0%').join(', ')}. Each type counts once, so a project reaches 100 % when all three are there.</div>`;
@@ -396,7 +422,7 @@ function proofCard(r) {
       ${dis && typeof dis.lat === 'number' ? `<div class="kv"><span>Location</span><span>${dis.lat}, ${dis.lon} <a href="https://www.openstreetmap.org/?mlat=${dis.lat}&mlon=${dis.lon}#map=16/${dis.lat}/${dis.lon}" target="_blank" rel="noopener">Map</a></span></div>` : ''}
       ${aiRow(d.ai)}
       <div class="kv"><span>Shared</span><span>${dis ? 'Disclosed by the NGO: photo, time and exact location are public' : 'Not disclosed: the photo, the exact location and the people stay with the NGO'}</span></div>
-      <div class="kv"><span>Check</span><span><a href="donor.html?tx=${r.tx.hash}" target="_blank" rel="noopener">Step by step</a> &nbsp; ${links}</span></div>
+      <div class="kv"><span>Check</span><span>${r.open ? (typeof r.dist === 'number' ? r.dist + ' m from the site, checked openly (no ZKP needed, the place is public)<br>' : '') : `<a href="donor.html?tx=${r.tx.hash}" target="_blank" rel="noopener">Step by step</a> &nbsp; `}${links}</span></div>
     </div>`;
   }
   if (r.type === 'receipt') return `<div class="ev receipt">
