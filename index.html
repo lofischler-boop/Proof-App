@@ -45,7 +45,7 @@
   /* Screens slide in from the right */
   .screen{position:absolute;inset:0;overflow-y:auto;background:var(--bg);
           padding:0 0 calc(34px + env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
-  .screen.off{transform:translateX(100%);pointer-events:none}
+  .screen.off{transform:translateX(100%);pointer-events:none;visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,visibility 0s .35s}
   .screen.under{transform:translateX(-25%);opacity:.6;pointer-events:none}
 
   /* Top bar */
@@ -615,11 +615,25 @@ function distanceM(a, b) {
 /* ---------- 3. Navigation ---------- */
 
 function push(name) {
+  // Bug fix 10 Dec 2026 (Lori: camera and proof screen showed at the same time, no photo possible):
+  // if the screen is already open further down, close everything above it instead of stacking it twice.
+  if (stack.includes(name)) {
+    while (stack[stack.length - 1] !== name) {
+      const cur = stack.pop();
+      if (cur === 'camera') stopCamera();
+      document.getElementById('s-' + cur).classList.add('off');
+    }
+    document.getElementById('s-' + name).classList.remove('under');
+    return;
+  }
   const prev = stack[stack.length - 1];
-  if (prev === name) return;
-  if (prev) document.getElementById('s-' + prev).classList.add('under');
+  if (prev) {
+    if (prev === 'camera') stopCamera();   // never keep the camera running under another screen
+    document.getElementById('s-' + prev).classList.add('under');
+  }
   const el = document.getElementById('s-' + name);
   el.classList.remove('off', 'under');
+  el.style.zIndex = stack.length + 1;      // the newest screen is always on top, whatever its place in the page
   el.scrollTop = 0;
   stack.push(name);
 }
@@ -759,6 +773,7 @@ async function openCamera() {
   msg.textContent = 'Starting camera...';
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    if (stack[stack.length - 1] !== 'camera') { stopCamera(); return; }   // user already left the camera
     document.getElementById('video').srcObject = stream;
     shutter.disabled = false;
     msg.textContent = projectMode === 'receipt' ? 'Hold the whole receipt in the frame. Time is added when you take the photo.' : 'Location and time are added when you take the photo.';
@@ -1021,7 +1036,7 @@ async function publishZk(id) {
       const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
       p.zk = { tx: r.tx, disclosed: true, open: true };
       saveProofs(list);
-      openDetail(id);
+      if (stack[stack.length - 1] === 'detail') openDetail(id);
       toast('Proof published');
     } catch (e) {
       out.style.color = 'var(--bad)';
@@ -1051,7 +1066,7 @@ async function publishZk(id) {
     const r = await sendData(ethers.hexlify(ethers.toUtf8Bytes(payload)));
     p.zk = { tx: r.tx, disclosed: false };
     saveProofs(list);
-    openDetail(id);
+    if (stack[stack.length - 1] === 'detail') openDetail(id);
     toast('Proof published');
   } catch (e) {
     out.style.color = 'var(--bad)';
