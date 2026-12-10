@@ -144,7 +144,7 @@ const REFRESH_SECONDS = 20;                                         // how often
 
 // Proof level: fixed weight per proof type (team decision, 6 Dec 2026). Each type counts once.
 // ASSUMPTION of the prototype. Whether a percentage is a meaningful "proof" is part of the research.
-const WEIGHTS = { photo: 20, receipt: 30, payment: 50 };
+const WEIGHTS = { photo: 40, receipt: 20, payment: 40 };
 const TYPE_NAME = { photo: 'Photo proof', receipt: 'Receipt', payment: 'Payment to local partner' };
 const TYPE_TEXT = {
   photo: 'A photo taken within 1 km of the project site (checked with a zero-knowledge proof)',
@@ -420,7 +420,6 @@ function proofCard(r) {
       ${dis && dis.photo && /^data:image\/jpeg;base64,/.test(dis.photo) ? `<img src="${dis.photo}" alt="Disclosed proof photo">` : ''}
       ${r.photoTime ? `<div class="kv"><span>Photo stored</span><span>${fmt(dis && dis.time || r.photoTime)}</span></div>` : ''}
       ${dis && typeof dis.lat === 'number' ? `<div class="kv"><span>Location</span><span>${dis.lat}, ${dis.lon} <a href="https://www.openstreetmap.org/?mlat=${dis.lat}&mlon=${dis.lon}#map=16/${dis.lat}/${dis.lon}" target="_blank" rel="noopener">Map</a></span></div>` : ''}
-      ${aiRow(d.ai)}
       <div class="kv"><span>Shared</span><span>${dis ? 'Disclosed by the NGO: photo, time and exact location are public' : 'Not disclosed: the photo, the exact location and the people stay with the NGO'}</span></div>
       <div class="kv"><span>Check</span><span>${r.open ? (typeof r.dist === 'number' ? r.dist + ' m from the site, checked openly (no ZKP needed, the place is public)<br>' : '') : `<a href="donor.html?tx=${r.tx.hash}" target="_blank" rel="noopener">Step by step</a> &nbsp; `}${links}</span></div>
     </div>`;

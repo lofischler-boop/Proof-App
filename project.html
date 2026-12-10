@@ -41,12 +41,10 @@
   .hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
   .hero .pill{position:absolute;left:max(24px,calc((100vw - 1240px)/2 + 24px));bottom:28px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:9px 18px;font-weight:600;box-shadow:4px 5px 0 var(--lav);display:flex;gap:10px;align-items:center}
   .hero .pill i{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:pulse 2s infinite}
-  .hero .step{position:absolute;left:max(24px,calc((100vw - 1240px)/2 + 24px));top:24px;background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font-weight:700;font-size:14px;min-width:240px}
-  .hero .step span{display:block;font-weight:500;color:var(--fg2);font-size:13px}
 
   main{max-width:1240px;margin:0 auto;padding:0 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px}
   @media (max-width:960px){main{grid-template-columns:1fr}}
-  @media (max-width:760px){h1{font-size:34px} .greet{font-size:28px} .hero{height:auto;aspect-ratio:1440/400} .hero .step{display:none} .hero .pill{bottom:10px;left:12px;padding:5px 12px;font-size:13px}}
+  @media (max-width:760px){h1{font-size:34px} .greet{font-size:28px} .hero{height:auto;aspect-ratio:1440/400} .hero .pill{bottom:10px;left:12px;padding:5px 12px;font-size:13px}}
   .greet{font-family:Caveat,cursive;color:var(--accent);font-size:34px;margin:34px 0 0;line-height:1}
   h1{font-size:46px;line-height:1.08;font-weight:800;margin:6px 0 14px;letter-spacing:-.01em}
   .lead{font-size:18px;color:var(--fg);max-width:720px;margin:0 0 18px}
@@ -107,7 +105,7 @@
   .pcard .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
   .pcard .h b{font-size:18px}
   .pcard .h small{color:var(--fg2);white-space:nowrap}
-  .three{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+  .three{display:grid;grid-template-columns:1fr;border-top:2px solid var(--ink)}
   @media (max-width:640px){.three{grid-template-columns:1fr}}
   .three div{padding:12px 16px;font-size:14px}
   .three div+div{border-left:2px solid var(--ink)}
@@ -240,14 +238,13 @@
       <g class="screenOk"><circle cx="1350" cy="140" r="18" fill="#2f9e6a"/><path d="M1341 140 l6 6 l12 -12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
     </g>
   </svg>
-  <div class="step" id="heroStep">1. A photo is taken at the project site<span>Time and place are added on the phone</span></div>
   <div class="pill"><i></i>Live at Test Location</div>
 </section>
 
 <main>
   <div>
     <p class="greet">Hello from Test Location</p>
-    <h1>Help us test how proof works</h1>
+    <h1>Test Location</h1>
     <p class="lead">Test Location is a test project. Its site is wherever the tester takes the photo. Every proof the NGO publishes in the Proof app appears on this page by itself, so you can see that the project really took place, without anyone having to share more than they choose to.</p>
     <button class="tookplace wait" id="tookplace" onclick="openTab('proof')"><span class="d">?</span><span>Checking whether this project took place...</span></button>
     <div class="bar" id="moneyBar"></div>
@@ -306,7 +303,7 @@ const CLAIM_RADIUS_M = 1000;
 const REFRESH_SECONDS = 20;
 const PROJECT = { name: 'Test Location', goal: 1000, raised: 120 };   // example numbers
 // Proof level: fixed weight per proof type (team decision, 6 Dec 2026). Assumption of the prototype.
-const WEIGHTS = { photo: 20, receipt: 30, payment: 50 };
+const WEIGHTS = { photo: 40, receipt: 20, payment: 40 };
 const TYPE_NAME = { photo: 'Photo from the site', receipt: 'Receipt', payment: 'Payment to local partner' };
 const DEMO = new URLSearchParams(location.search).has('demo');
 // Verification key of the location circuit (public, created in the setup of zk/location.circom).
@@ -507,22 +504,14 @@ function lifeTiles() {
     ? `<div class="tile"><img src="${r.photo}" alt="Photo from Test Location"><span class="chip">Disclosed</span>
         <div class="cap">Photo from the site<small>${fmt(r.taken || r.time)}</small></div></div>`
     : `<div class="tile priv"><span class="chip">Not disclosed</span><div class="lock">${FACE}</div>
-        <div class="cap"><b>Photo kept private</b><small>Taken at the site on ${fmt(r.refTime || r.time)}. People and faces stay protected.</small></div></div>`).join('') + '</div>';
+        <div class="cap"><b>Photo kept private</b><small>Taken at the site on ${fmt(r.refTime || r.time)}. Kept private for privacy reasons.</small></div></div>`).join('') + '</div>';
 }
 
-function three(sh, ns, vf, ok) {
-  const li = a => '<ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
-  return `<div class="three">
-    <div class="sh"><h4>&#128065; Shared</h4>${li(sh)}</div>
-    <div class="ns"><h4>&#128274; Not shared</h4>${li(ns)}</div>
-    <div class="vf ${ok ? '' : 'bad'}"><h4>${ok ? '&#10003;' : '&#10007;'} Verified</h4>${li(vf)}</div></div>`;
-}
-function aiLine(a) {
-  if (!a || typeof a.sees !== 'string') return '';
-  const b = a.verdict === 'fits' ? '<span class="badge ok">fits the project</span>' : a.verdict === 'not' ? '<span class="badge warn">does not seem to fit</span>' : a.verdict === 'unclear' ? '<span class="badge wait">unclear</span>' : '';
-  return `<div class="muted" style="margin-top:6px">AI hint: looks like ${esc(a.sees)} ${b} <span title="Automatic check on the NGO's phone. Can be wrong, not a proof.">&#9432;</span></div>`;
+function verified(vf, ok) {
+  return `<div class="three"><div class="vf ${ok ? '' : 'bad'}"><h4>${ok ? '&#10003;' : '&#10007;'} Verified</h4><ul>${vf.map(x => '<li>' + x + '</li>').join('')}</ul></div></div>`;
 }
 function link(hash, text) { return DEMO ? text + ' (sample)' : `<a href="${CHAIN.explorer}/tx/${hash}" target="_blank" rel="noopener">${text}</a>`; }
+function txLink(hash) { return DEMO || !hash ? '<u>Link</u> (sample)' : `<a href="${CHAIN.explorer}/tx/${hash}" target="_blank" rel="noopener">Link</a>`; }
 
 function card(r) {
   const when = fmt(r.time);
@@ -532,21 +521,17 @@ function card(r) {
       <div class="media">${r.photo ? `<img src="${r.photo}" alt="Disclosed photo">` : ''}</div>
       <div class="body"><div class="h"><b>Photo from the site</b><small>${when}</small></div>
         ${r.ok ? '<span class="badge ok">&#10003; Taken at the project site</span>' : `<span class="badge bad">&#10007; ${esc(r.why)}</span>`}
-        <div class="muted" style="margin-top:8px">Taken ${fmt(r.taken || r.refTime || r.time)}, place ${map}</div>${aiLine(r.d.ai)}</div></div>
-      ${three(['The photo (small copy)', 'Time it was taken', 'Exact place'],
-              ['Who took it', 'The full-size photo'],
-              [link(r.tx.hash, 'Published by the NGO wallet'),
-               r.refTime ? 'Photo record stored on the blockchain ' + fmt(r.refTime) : 'Photo record not found',
-               r.method === 'zk' ? 'Within 1 km of the site (zero-knowledge proof)' : (typeof r.dist === 'number' ? r.dist + ' m from the site, checked openly. No ZKP needed, the place is public.' : 'Place could not be checked')], r.ok)}</div>`;
+        <div class="muted" style="margin-top:8px">Timestamp ${fmt(r.taken || r.refTime || r.time)}<br>Exact location ${map}</div></div></div>
+      ${verified([link(r.tx.hash, 'Published by the NGO wallet'),
+               r.refTime ? 'Photo record stored on the blockchain ' + fmt(r.refTime) + ' ' + txLink(r.d.ref) : 'Photo record not found',
+               r.method === 'zk' ? 'Within 1 km of the site (zero-knowledge proof)' : (typeof r.dist === 'number' ? r.dist + ' m from the site, checked openly.' : 'Place could not be checked')], r.ok)}</div>`;
   }
   if (r.type === 'photo') return `<div class="pcard np"><div class="top">
-      <div class="media priv"><div><div class="lock">${FACE}</div>Photo kept private<br>faces protected</div></div>
+      <div class="media priv"><div><div class="lock">${FACE}</div>Photo kept private<br>for privacy reasons</div></div>
       <div class="body"><div class="h"><b>Photo from the site</b><small>${when}</small></div>
         ${r.ok ? '<span class="badge ok">&#10003; Taken within 1 km of the site</span>' : `<span class="badge bad">&#10007; ${esc(r.why)}</span>`}
-        <div class="muted" style="margin-top:8px">The NGO chose not to disclose this photo, for example because people can be seen on it.</div>${aiLine(r.d.ai)}</div></div>
-      ${three(['That a photo was taken at the site', 'Time it was stored'],
-              ['The photo', 'Faces and people', 'Exact place', 'Who took it'],
-              [link(r.tx.hash, 'Published by the NGO wallet'),
+        <div class="muted" style="margin-top:8px">The NGO chose not to disclose this photo.</div></div></div>
+      ${verified([link(r.tx.hash, 'Published by the NGO wallet'),
                r.refTime ? 'Matches the photo record stored ' + fmt(r.refTime) : 'Photo record not found',
                'Within 1 km of the site: zero-knowledge proof is ' + (r.ok ? 'valid' : 'not valid')], r.ok)}</div>`;
   if (r.type === 'receipt') return `<div class="pcard np"><div class="top">
@@ -554,24 +539,20 @@ function card(r) {
       <div class="body"><div class="h"><b>Receipt</b><small>${when}</small></div>
         <span class="badge ok">&#10003; Fingerprint stored</span>
         <div class="muted" style="margin-top:8px">Fingerprint ${esc(String(r.d.hash || '').slice(0, 16))}...</div></div></div>
-      ${three(['That a receipt exists', 'Its fingerprint (hash)', 'Time'],
-              ['The receipt itself', 'Amounts and shop'],
-              [link(r.tx.hash, 'Published by the NGO wallet'), 'An auditor can later match the receipt to this fingerprint'], true)}</div>`;
+      ${verified([link(r.tx.hash, 'Published by the NGO wallet'), 'An auditor can later match the receipt to this fingerprint'], true)}</div>`;
   return `<div class="pcard"><div class="top">
       <div class="media pay">${euro(Number(r.d.amount) || 0)}</div>
       <div class="body"><div class="h"><b>Payment to local partner</b><small>${when}</small></div>
         ${r.ok ? '<span class="badge ok">&#10003; Recorded on the blockchain</span>' : `<span class="badge bad">&#10007; ${esc(r.why)}</span>`}
         <div class="muted" style="margin-top:8px">To ${esc(r.d.partner || 'local partner')}, wallet ${short(r.tx.to || '0x0000000000')}. Simulated in the prototype.</div></div></div>
-      ${three(['Amount', 'Receiver and its wallet', 'Time'],
-              ['Bank details', 'Who approved it inside the NGO'],
-              [link(r.tx.hash, 'Sent from the NGO wallet to the partner wallet')], r.ok)}</div>`;
+      ${verified([link(r.tx.hash, 'Sent from the NGO wallet to the partner wallet')], r.ok)}</div>`;
 }
 
 function proofPanel() {
   const dis = RECORDS.filter(r => r.disclosed), non = RECORDS.filter(r => !r.disclosed);
   const list = side === 'disclosed' ? dis : non;
   const text = side === 'disclosed'
-    ? 'Disclosed data: the NGO chose to make this public. You can look at it yourself, so it is checked openly against the blockchain record.'
+    ? 'Disclosed data: the NGO chose to make this public.'
     : 'Non-disclosed data: the photo, the people and the exact place stay with the NGO. You still see that the proof exists and that it was checked, for photos with a zero-knowledge proof.';
   return `<div class="proofwrap">
     <nav class="side-nav">
@@ -609,7 +590,7 @@ function render() {
   document.getElementById('tab-proof').className = 'tab' + (tab === 'proof' ? ' on' : '');
   document.getElementById('panel').innerHTML = tab === 'life'
     ? `<div class="shead"><span class="av">${FACE.replace('<path d="M3 3l18 18"/>', '')}</span><div><h2>Life at Test Location</h2><div class="muted">Photos from the site, published by the NGO in the Proof app</div></div></div>${lifeTiles()}`
-    : `<div class="shead"><span class="av"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#5b3e96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><h2>Proof that it happened</h2><div class="muted">What is shared, what is not shared and what is verified, for every proof</div></div></div>${proofPanel()}`;
+    : `<div class="shead"><span class="av"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#5b3e96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><h2>Proof that it happened</h2><div class="muted">What is verified for every proof</div></div></div>${proofPanel()}`;
   const pulse = document.getElementById('pulse'), txt = document.getElementById('liveText');
   if (DEMO) { pulse.className = 'pulse'; txt.innerHTML = 'Sample proofs (demo mode)<br>not read from the blockchain'; }
   else if (loadError) { pulse.className = 'pulse off'; txt.textContent = 'Blockchain not reachable right now. Trying again...'; }
@@ -633,18 +614,6 @@ function donate() {
   document.getElementById('sheet').classList.add('on');
   render();
 }
-const STEPS = [
-  ['1. A photo is taken at the project site', 'Time and place are added on the phone'],
-  ['2. Its fingerprint goes on the blockchain', 'From now on nobody can change it unnoticed'],
-  ['3. This page reads and checks the proof', 'No manual step, it happens by itself'],
-  ['4. The proof shows up here', 'Disclosed or not: the NGO decides']
-];
-const T0 = performance.now();
-setInterval(() => {
-  const t = ((performance.now() - T0) / 1000) % 9;
-  const i = t < 2.6 ? 0 : t < 4.9 ? 1 : t < 7.2 ? 2 : 3;
-  document.getElementById('heroStep').innerHTML = STEPS[i][0] + '<span>' + STEPS[i][1] + '</span>';
-}, 300);
 
 render();
 load();

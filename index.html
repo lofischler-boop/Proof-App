@@ -508,6 +508,7 @@
 <!-- AI photo hint: does the photo fit the project? Runs on the phone (MobileCLIP S0), only a hint -->
 <script src="ai/labels.js"></script>
 <script src="ai/check.js"></script>
+<script>const AI_ON = false;</script>
 
 <script>
 /* ---------- 0. Blockchain settings (Ethereum Sepolia testnet) ---------- */
@@ -1016,9 +1017,10 @@ async function publishZk(id) {
   out.className = 'foot';
   // AI hint first (6 Dec 2026): does the photo show something that fits the project?
   // Only a hint for donors, it never blocks publishing. If the model cannot load, we go on without it.
+  // Switched off 10 Dec 2026 (Rorik: AI hint does not fit the privacy idea). Code stays in ai/ for later.
   let ai;
-  out.textContent = 'AI check: does the photo fit the project? The first time this loads a 23 MB model...';
-  try {
+  if (AI_ON) try {
+    out.textContent = 'AI check: does the photo fit the project? The first time this loads a 23 MB model...';
     const r = await aiCheck(p.photo, p.project);
     ai = { model: 'mobileclip_s0', sees: r.sees, p: r.p, verdict: r.verdict };
     p.ai = ai;
@@ -1216,7 +1218,7 @@ function zkSection(p) {
       <button id="dcNo" class="${discloseChoice[p.id] ? '' : 'on'}" onclick="setDisclose('${p.id}', false)"><b>No disclose</b>Only the claim and the time, checked with a ZKP</button>
       <button id="dcYes" class="${discloseChoice[p.id] ? 'on' : ''}" onclick="setDisclose('${p.id}', true)"><b>Disclose</b>Photo, time and exact location are public, no ZKP needed</button>
     </div>
-    <p class="foot" style="margin-top:0;margin-bottom:12px">Disclose is public and permanent. Only use photos without people. Before publishing, an AI on this phone checks whether the photo fits the project; donors see the result as a hint.</p>
+    <p class="foot" style="margin-top:0;margin-bottom:12px">Disclose is public and permanent. Only use photos without people.</p>
     <button class="btn" id="zkBtn" onclick="publishZk('${p.id}')">Publish Proof on Website</button>
     <p class="foot" id="zkMsg"></p>`;
 }
