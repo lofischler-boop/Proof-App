@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Location: project page with proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<!--
+  Project page with proof (mockup v4, 10 Dec 2026), for the test project "Test Location".
+  Layout follows a project page on the OpenCharities website (hero, donate card, "Life at ..."),
+  with a proof section added to it (feedback Rorik: proof as part of the project page).
+  Proofs are split into "Disclosed data" (photo, time and place are public, checked openly, no ZKP)
+  and "Non-disclosed data" (photo and exact place stay with the NGO, checked with a zero-knowledge proof).
+  Every proof shows what is shared, what is not shared and what is verified.
+  ALL DATA ON THIS PAGE IS TEST DATA. Donations are simulated. Add ?demo=1 to see sample proofs.
+-->
+<style>
+  :root{--bg:#faf7f2;--card:#fff;--fg:#36343a;--fg2:#6b6870;--sep:#e6e1d8;--accent:#5b3e96;--ink:#36343a;--fill:#f1ecfa;
+    --ok:#2f9e6a;--ok-soft:#dcf7e8;--bad:#d64545;--bad-soft:#fde7e4;--lav:#cbb8f6;--sky:#c6d6fb;--mint:#a9efc6;--sun:#f6dc7a;--sand:#f1ebe2;--lemon:#fdf0c4;
+    --font:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+  /* Test banner */
+  .testbar{background:var(--sun);border-bottom:2px solid var(--ink);text-align:center;font-weight:700;font-size:14px;padding:7px 12px}
+  header{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:16px 24px}
+  .logo{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--accent);border:2px solid var(--ink);box-shadow:3px 4px 0 var(--lav)}
+  .logo svg{width:20px;height:20px}
+  header b{font-size:21px;font-weight:800}
+  header .live{margin-left:auto;font-size:13px;color:var(--fg2);display:flex;align-items:center;gap:8px;text-align:right}
+  .pulse{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;animation:pulse 2s infinite}
+  .pulse.off{background:#bbb;animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,158,106,.6)}70%{box-shadow:0 0 0 9px rgba(47,158,106,0)}100%{box-shadow:0 0 0 0 rgba(47,158,106,0)}}
+
+  /* Hero animation */
+  .hero{position:relative;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);height:400px;overflow:hidden;background:#cfe7f7}
+  .hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .hero .pill{position:absolute;left:max(24px,calc((100vw - 1240px)/2 + 24px));bottom:28px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:9px 18px;font-weight:600;box-shadow:4px 5px 0 var(--lav);display:flex;gap:10px;align-items:center}
+  .hero .pill i{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:pulse 2s infinite}
+  .hero .step{position:absolute;left:max(24px,calc((100vw - 1240px)/2 + 24px));top:24px;background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font-weight:700;font-size:14px;min-width:240px}
+  .hero .step span{display:block;font-weight:500;color:var(--fg2);font-size:13px}
+
+  main{max-width:1240px;margin:0 auto;padding:0 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px}
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+  @media (max-width:760px){h1{font-size:34px} .greet{font-size:28px} .hero{height:auto;aspect-ratio:1440/400} .hero .step{display:none} .hero .pill{bottom:10px;left:12px;padding:5px 12px;font-size:13px}}
+  .greet{font-family:Caveat,cursive;color:var(--accent);font-size:34px;margin:34px 0 0;line-height:1}
+  h1{font-size:46px;line-height:1.08;font-weight:800;margin:6px 0 14px;letter-spacing:-.01em}
+  .lead{font-size:18px;color:var(--fg);max-width:720px;margin:0 0 18px}
+  .tookplace{display:inline-flex;align-items:center;gap:10px;background:var(--ok-soft);border:2px solid var(--ink);border-radius:999px;padding:7px 16px 7px 8px;font-weight:700;box-shadow:3px 4px 0 var(--mint);cursor:pointer;margin:2px 0 18px}
+  .tookplace .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;border:2px solid var(--ink);font-size:14px}
+  .tookplace.wait{background:#fff;box-shadow:3px 4px 0 var(--lav)} .tookplace.wait .d{background:#fff;color:var(--fg2)}
+  .bar{height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;display:flex;max-width:560px}
+  .bar i{display:block;height:100%;transition:width .8s}
+  .muted{color:var(--fg2);font-size:14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:22px;overflow:hidden;max-width:560px;margin:20px 0 12px;box-shadow:5px 6px 0 var(--accent)}
+  .stats div{padding:16px 22px}
+  .stats div:first-child{background:var(--sand);border-right:2px solid var(--ink)} .stats div:last-child{background:var(--lemon)}
+  .stats b{display:block;font-size:44px;line-height:1;color:var(--accent);font-weight:800}
+  .by{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--fg2);margin-top:8px}
+  .by .av{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;background:#fff;font-size:14px}
+
+  /* Section heads and tabs */
+  .shead{display:flex;align-items:center;gap:16px;margin:46px 0 16px}
+  .shead .av{width:62px;height:62px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;background:#fff;flex:none}
+  .shead h2{margin:0;font-size:32px;font-weight:800;line-height:1.1}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:40px 0 0}
+  .tab{padding:10px 18px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:700;display:flex;gap:8px;align-items:center}
+  .tab.on{background:var(--accent);color:#fff;box-shadow:3px 4px 0 var(--ink)}
+  .tab .n{background:var(--ok-soft);color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;font-size:12px;padding:0 8px}
+
+  /* Life at ... carousel */
+  .strip{display:flex;gap:18px;overflow-x:auto;padding:4px 6px 14px;scroll-snap-type:x mandatory}
+  .tile{position:relative;flex:none;width:250px;height:320px;border:2px solid var(--ink);border-radius:22px;overflow:hidden;background:#333;scroll-snap-align:start}
+  .tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;color:#fff;font-size:17px;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+  .tile .cap small{display:block;font-size:12.5px;opacity:.85;margin-top:3px}
+  .tile .chip{position:absolute;top:12px;left:12px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:700;padding:2px 10px}
+  .tile.priv{background:repeating-linear-gradient(135deg,#ece6fb 0 14px,#f6f2fd 14px 28px);color:var(--ink)}
+  .tile.priv .cap{color:var(--ink);background:none}
+  .tile.priv .lock{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center}
+
+  /* Proof section */
+  .proofwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
+  @media (max-width:720px){.proofwrap{grid-template-columns:1fr}}
+  .side-nav{display:flex;flex-direction:column;gap:10px;position:sticky;top:16px}
+  .side-nav button{text-align:left;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;background:#fff}
+  .side-nav button b{display:block;font-size:16px}
+  .side-nav button span{font-size:13px;color:var(--fg2)}
+  .side-nav button.on{background:var(--fill);box-shadow:4px 5px 0 var(--lav)}
+  .side-nav .cnt{float:right;font-weight:800;color:var(--accent)}
+  .explain{background:#fff;border:2px dashed #bdb6c6;border-radius:18px;padding:12px 16px;font-size:14px;color:var(--fg2);margin-bottom:16px}
+  .pcard{background:#fff;border:2px solid var(--ink);border-radius:22px;overflow:hidden;margin-bottom:18px;box-shadow:5px 6px 0 var(--lav)}
+  .pcard.np{box-shadow:5px 6px 0 var(--sky)}
+  .pcard .top{display:grid;grid-template-columns:240px 1fr;gap:0}
+  @media (max-width:560px){.pcard .top{grid-template-columns:1fr}}
+  .pcard .media{min-height:180px;border-right:2px solid var(--ink);background:#eee;position:relative}
+  .pcard .media img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+  .pcard .media.priv{background:repeating-linear-gradient(135deg,#e8eefc 0 12px,#f4f7fe 12px 24px);display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;font-weight:600;color:var(--fg2)}
+  .pcard .media.priv .lock{width:58px;height:58px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;margin:0 auto 8px}
+  .pcard .media.pay{background:var(--mint);display:grid;place-items:center;font-size:32px;font-weight:800;color:var(--ink)}
+  .pcard .media.rec{background:var(--lemon)}
+  .pcard .body{padding:16px 18px}
+  .pcard .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .pcard .h b{font-size:18px}
+  .pcard .h small{color:var(--fg2);white-space:nowrap}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+  @media (max-width:640px){.three{grid-template-columns:1fr}}
+  .three div{padding:12px 16px;font-size:14px}
+  .three div+div{border-left:2px solid var(--ink)}
+  @media (max-width:640px){.three div+div{border-left:0;border-top:2px solid var(--ink)}}
+  .three h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:6px;align-items:center}
+  .three ul{margin:0;padding-left:18px}
+  .three .sh{background:#fff} .three .ns{background:#f6f3fb} .three .vf{background:#effaf4}
+  .three .vf.bad{background:var(--bad-soft)}
+  .badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid var(--ink);margin-top:6px}
+  .badge.ok{background:var(--ok-soft)} .badge.bad{background:var(--bad-soft)} .badge.warn{background:var(--lemon)} .badge.wait{background:#fff}
+  .empty{background:#fff;border:2px dashed #bdb6c6;border-radius:18px;padding:22px;color:var(--fg2);text-align:center}
+
+  /* Side column */
+  .side{padding-top:0}
+  .give{background:#fff;border:2px solid var(--ink);border-radius:26px;box-shadow:7px 8px 0 var(--ink);padding:0 24px 22px;margin-top:-120px;position:relative;z-index:2}
+  @media (max-width:960px){.give{margin-top:24px}}
+  .give .raised{background:var(--mint);border:2px solid var(--ink);border-radius:18px;padding:10px 16px;text-align:center;transform:translateY(-26px);margin:0 10px -10px;box-shadow:3px 4px 0 var(--ink)}
+  .give .raised b{font-size:34px;font-weight:800}
+  .amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}
+  .amounts button{padding:12px 0;border:2px solid var(--ink);border-radius:14px;background:#fff;font-weight:800;font-size:17px}
+  .amounts button.on{background:var(--fill);box-shadow:0 0 0 3px var(--lav)}
+  .btn{display:block;width:100%;text-align:center;padding:14px 16px;border-radius:999px;border:2px solid var(--ink);font-weight:700;background:#fff;box-shadow:4px 5px 0 var(--ink);transition:transform .1s,box-shadow .1s;color:var(--ink)}
+  .btn.main{background:var(--accent);color:#fff;font-size:17px}
+  .btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .checks{font-size:13.5px;color:var(--fg2);text-align:center;margin-top:14px;border-top:1px solid var(--sep);padding-top:12px}
+  .checks span{white-space:nowrap;margin:0 6px}
+  .checks span::before{content:"\2713 ";color:var(--ok);font-weight:800}
+  .scard{background:#fff;border:2px solid var(--ink);border-radius:26px;box-shadow:6px 7px 0 var(--mint);padding:22px 24px;margin-top:26px}
+  .scard h3{margin:0 0 4px;font-size:24px;font-weight:800}
+  .big{font-size:52px;font-weight:800;line-height:1;color:var(--accent);margin:8px 0}
+  .req{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--sep);font-size:15px}
+  .req .d{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;background:#fff}
+  .req .d.ok{background:var(--ok);color:#fff}
+  .req .p{margin-left:auto;font-weight:800;white-space:nowrap}
+  .mine{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--ok);text-align:center}
+  .wide{max-width:1240px;margin:-20px auto 0;padding:0 24px 50px}
+  footer{max-width:1240px;margin:0 auto;padding:10px 24px 40px;color:var(--fg2);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer b{color:var(--ink)}
+  .sheet{position:fixed;inset:0;background:rgba(54,52,58,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .sheet.on{display:flex}
+  .sheet .box{background:var(--bg);border:2px solid var(--ink);border-radius:28px;max-width:440px;width:100%;padding:26px;text-align:center;box-shadow:8px 9px 0 var(--lav)}
+  .sheet .ring{width:66px;height:66px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--ok);color:#fff;border:2px solid var(--ink);font-size:30px}
+  .spin{display:inline-block;width:13px;height:13px;border:2px solid var(--lav);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* Scene animation (hero): a proof travels from the phone to the blockchain to this page */
+  .cloud{animation:drift 40s linear infinite}
+  .cloud.c2{animation-duration:55s;animation-delay:-20s}
+  @keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1700px)}}
+  .flash{opacity:0;animation:flash 9s infinite}
+  @keyframes flash{0%,14%{opacity:0}16%{opacity:.9}20%,100%{opacity:0}}
+  .photoFly{animation:fly 9s infinite ease-in-out;transform-box:fill-box}
+  @keyframes fly{0%,16%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1;transform:translate(0,-10px) scale(1)}46%{transform:translate(380px,-150px) scale(.8);opacity:1}54%,100%{transform:translate(380px,-150px) scale(.2);opacity:0}}
+  .blk{animation:blk 9s infinite}
+  .blk.b2{animation-delay:.25s} .blk.b3{animation-delay:.5s}
+  @keyframes blk{0%,46%{fill:#fff}50%,92%{fill:#cbb8f6}100%{fill:#fff}}
+  .ticket{animation:tick 9s infinite ease-in-out;transform-box:fill-box}
+  @keyframes tick{0%,54%{transform:translate(0,0);opacity:0}58%{opacity:1}78%{transform:translate(300px,-30px);opacity:1}88%,100%{transform:translate(300px,-30px);opacity:0}}
+  .screenOk{opacity:0;animation:ok 9s infinite}
+  @keyframes ok{0%,78%{opacity:0}82%,96%{opacity:1}100%{opacity:0}}
+  .walker{animation:walk 9s infinite ease-in-out}
+  @keyframes walk{0%{transform:translateX(-60px)}12%,100%{transform:translateX(0)}}
+  @media (prefers-reduced-motion:reduce){.cloud,.flash,.photoFly,.blk,.ticket,.screenOk,.walker,.pulse{animation:none}}
+</style>
+</head>
+<body>
+<div class="testbar">TEST PAGE. Everything on this page is test data. Donations are simulated, no money moves.</div>
+<header>
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+  <b>Proof</b>
+  <span class="live"><span class="pulse off" id="pulse"></span><span id="liveText">Connecting to the blockchain...</span></span>
+</header>
+
+<!-- Hero: animation of how a proof travels (instead of a video) -->
+<section class="hero" aria-label="Animation: a photo proof travels from the phone to the blockchain to this page">
+  <svg class="scene" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f6"/><stop offset="1" stop-color="#eaf5fb"/></linearGradient>
+    </defs>
+    <rect width="1440" height="400" fill="url(#sky)"/>
+    <circle cx="1110" cy="70" r="36" fill="#f6dc7a" stroke="#36343a" stroke-width="3"/>
+    <g class="cloud"><ellipse cx="120" cy="70" rx="70" ry="22" fill="#fff"/><ellipse cx="160" cy="58" rx="42" ry="24" fill="#fff"/></g>
+    <g class="cloud c2"><ellipse cx="200" cy="130" rx="60" ry="18" fill="#fff"/><ellipse cx="235" cy="120" rx="34" ry="18" fill="#fff"/></g>
+    <path d="M0 300 C200 230 360 260 520 280 S880 230 1060 270 S1320 250 1440 260 V400 H0Z" fill="#a9efc6" stroke="#36343a" stroke-width="3"/>
+    <path d="M0 340 C240 300 480 330 720 320 S1200 300 1440 330 V400 H0Z" fill="#7fd6a6" stroke="#36343a" stroke-width="3"/>
+    <!-- school building -->
+    <g stroke="#36343a" stroke-width="3" stroke-linejoin="round">
+      <rect x="230" y="210" width="190" height="100" fill="#fbeeb8"/>
+      <path d="M215 214 L325 150 L435 214Z" fill="#d64545"/>
+      <rect x="306" y="250" width="38" height="60" fill="#5b3e96"/>
+      <rect x="250" y="235" width="36" height="28" fill="#c6d6fb"/><rect x="364" y="235" width="36" height="28" fill="#c6d6fb"/>
+    </g>
+    <!-- staff member with phone -->
+    <g class="walker" stroke="#36343a" stroke-width="3" stroke-linecap="round">
+      <path d="M492 330 L500 290 L508 330" fill="none"/>
+      <rect x="484" y="236" width="34" height="58" rx="14" fill="#5b3e96"/>
+      <circle cx="501" cy="220" r="15" fill="#eef1f4"/>
+      <path d="M516 254 L536 240" fill="none"/>
+      <rect x="532" y="222" width="16" height="26" rx="3" fill="#fff"/>
+      <circle class="flash" cx="540" cy="232" r="40" fill="#fff" stroke="none"/>
+    </g>
+    <!-- photo flying to the blockchain -->
+    <g class="photoFly">
+      <rect x="540" y="200" width="54" height="44" rx="6" fill="#fff" stroke="#36343a" stroke-width="3"/>
+      <path d="M546 236 L560 222 L570 230 L580 218 L590 236Z" fill="#7fd6a6"/>
+      <circle cx="582" cy="210" r="4" fill="#f6dc7a"/>
+    </g>
+    <!-- blockchain -->
+    <g stroke="#36343a" stroke-width="3">
+      <path d="M880 70 H906 M962 70 H988" />
+      <rect class="blk" x="824" y="44" width="56" height="52" rx="10" fill="#fff"/>
+      <rect class="blk b2" x="906" y="44" width="56" height="52" rx="10" fill="#fff"/>
+      <rect class="blk b3" x="988" y="44" width="56" height="52" rx="10" fill="#fff"/>
+      <path d="M918 62 h32 M918 72 h32 M918 82 h20" stroke-width="2.5"/>
+    </g>
+    <text x="934" y="122" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="15" fill="#36343a">Blockchain</text>
+    <!-- fingerprint ticket flying to the page -->
+    <g class="ticket">
+      <rect x="930" y="110" width="70" height="30" rx="15" fill="#a9efc6" stroke="#36343a" stroke-width="3"/>
+      <path d="M948 125 l7 7 l14 -14" fill="none" stroke="#36343a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- donor page -->
+    <g stroke="#36343a" stroke-width="3">
+      <rect x="1180" y="40" width="200" height="140" rx="14" fill="#fff"/>
+      <path d="M1180 66 H1380"/>
+      <circle cx="1196" cy="53" r="4" fill="#d64545" stroke="none"/><circle cx="1210" cy="53" r="4" fill="#f6dc7a" stroke="none"/><circle cx="1224" cy="53" r="4" fill="#2f9e6a" stroke="none"/>
+      <rect x="1196" y="80" width="168" height="14" rx="7" fill="#fff" stroke-width="2"/>
+      <rect class="screenOk" x="1196" y="80" width="168" height="14" rx="7" fill="#a9efc6" stroke-width="2"/>
+      <path d="M1198 114 h110 M1198 132 h80 M1198 150 h96" stroke-width="2.5" stroke="#bdb6c6"/>
+      <g class="screenOk"><circle cx="1350" cy="140" r="18" fill="#2f9e6a"/><path d="M1341 140 l6 6 l12 -12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g>
+  </svg>
+  <div class="step" id="heroStep">1. A photo is taken at the project site<span>Time and place are added on the phone</span></div>
+  <div class="pill"><i></i>Live at Test Location</div>
+</section>
+
+<main>
+  <div>
+    <p class="greet">Hello from Test Location</p>
+    <h1>Help us test how proof works</h1>
+    <p class="lead">Test Location is a test project. Its site is wherever the tester takes the photo. Every proof the NGO publishes in the Proof app appears on this page by itself, so you can see that the project really took place, without anyone having to share more than they choose to.</p>
+    <button class="tookplace wait" id="tookplace" onclick="openTab('proof')"><span class="d">?</span><span>Checking whether this project took place...</span></button>
+    <div class="bar" id="moneyBar"></div>
+    <p class="muted" id="moneyText" style="margin:6px 0 0"></p>
+    <div class="stats">
+      <div><b id="statProofs">0</b>proofs published</div>
+      <div><b id="statLevel">0 %</b>proof level</div>
+    </div>
+    <div class="by"><span class="av">&#9873;</span>by <b style="color:var(--ink)">Test NGO</b> <span>(test data)</span></div>
+  </div>
+
+  <aside class="side">
+    <div class="give">
+      <div class="raised"><b id="raised">€120</b> raised<br><span class="muted" id="raisedSub">of €1,000 goal</span></div>
+      <div class="amounts" id="amounts"></div>
+      <button class="btn main" onclick="donate()">Give to Test Location<br><small style="font-weight:500" id="giveSub">€25 once, simulated</small></button>
+      <div class="mine" id="mine"></div>
+      <div class="checks"><span>Test project</span> <span>No real money</span> <span>Proofs read live from the blockchain</span></div>
+    </div>
+    <div class="scard">
+      <h3>Proof status</h3>
+      <p class="muted" style="margin:0">How much of the project is proven so far.</p>
+      <div class="big" id="sideLevel">0 %</div>
+      <div class="bar" id="sideBar" style="max-width:none"></div>
+      <div id="reqs" style="margin-top:10px"></div>
+      <p class="muted" style="margin:10px 0 0">Assumption of this prototype: each type counts once.</p>
+    </div>
+  </aside>
+</main>
+
+<section class="wide">
+  <div class="tabs" role="tablist">
+    <button class="tab on" id="tab-life" onclick="openTab('life')">Life at Test Location</button>
+    <button class="tab" id="tab-proof" onclick="openTab('proof')">Proof that it happened <span class="n" id="tabN">0 %</span></button>
+  </div>
+  <div id="panel"></div>
+</section>
+
+<footer>
+  <span>Prototype for a bachelor thesis (University of Innsbruck). Test data only. Proofs are read from the Ethereum Sepolia testnet.</span>
+  <span>powered by <b>OpenCharities</b></span>
+</footer>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)this.classList.remove('on')"><div class="box" id="sheetBox"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="zk/snarkjs.min.js"></script>
+<script>
+/* =====================================================================
+   1. Settings (must match the NGO app, index.html)
+   ===================================================================== */
+const CHAIN = { id: 11155111, rpc: 'https://ethereum-sepolia-rpc.publicnode.com', explorer: 'https://sepolia.etherscan.io' };
+const EXPLORER_API = 'https://eth-sepolia.blockscout.com/api/v2';   // public list of a wallet's transactions
+const NGO_WALLET = '0x7e19875177eB80a0Ff4d35dFd34F5925E1C9a625';
+const CLAIM_RADIUS_M = 1000;
+const REFRESH_SECONDS = 20;
+const PROJECT = { name: 'Test Location', goal: 1000, raised: 120 };   // example numbers
+// Proof level: fixed weight per proof type (team decision, 6 Dec 2026). Assumption of the prototype.
+const WEIGHTS = { photo: 20, receipt: 30, payment: 50 };
+const TYPE_NAME = { photo: 'Photo from the site', receipt: 'Receipt', payment: 'Payment to local partner' };
+const DEMO = new URLSearchParams(location.search).has('demo');
+// Verification key of the location circuit (public, created in the setup of zk/location.circom).
+const VKEY = {"protocol": "groth16", "curve": "bn128", "nPublic": 5, "vk_alpha_1": ["16931575818636720113519593810861143432307962493335028899688621729037099176342", "172755670773180092948594943243406062849204072535825439429890176777382852376", "1"], "vk_beta_2": [["4591426102438394347691202788681653819500492273293927793870278747714623922566", "6855538676469597500517534467222823110100058540236604244674992858740614976482"], ["15259263206711553942507866415803536048977681766777930095371706107988853637781", "2420731686362255864605996669689383236603918513857604924711831014027217412048"], ["1", "0"]], "vk_gamma_2": [["10857046999023057135944570762232829481370756359578518086990519993285655852781", "11559732032986387107991004021392285783925812861821192530917403151452391805634"], ["8495653923123431417604973247489272438418190587263600148770280649306958101930", "4082367875863433681332203403145435568316851327593401208105741076214120093531"], ["1", "0"]], "vk_delta_2": [["18920596986589411570135126569319311340058682954334939601774689200586744268381", "14100898550878828762690359256051999195698424566448569321563895192877929923482"], ["5353727005673266290740473298426986490865193072870492767616804582480145689738", "15009752436110882037773658100806870186519640437505152723130760894578562506925"], ["1", "0"]], "vk_alphabeta_12": [[["13147238409596642963196808797809340407173050570751308698256085026691007380067", "14399962568637008748143457251263270466578088302568150056784595252574322114971"], ["21716180681764338359257726582196768795176098694062141836804149385216508966578", "14575041255995573385872195874019564547513513742682016784377631183741896836702"], ["19342847267359140825497283675672665406522651707676863422009749993073521774663", "9987214743506245680417662129599615010845636240162633106848246941426616595961"]], [["1757107739886190517097118604287346529771311989515453159002656467438815341409", "12115155708432330234820752046576851548954879849144021462041561073728325974723"], ["11172256714817745320478404467443478434712903065060200510932968739661311846178", "18671411229216228644934686916371940220683777876681848103051313366507764974725"], ["15720120803119356165587404800556055471470084121292390967294756523338441457464", "1113712849434384090434219083053205252713311320779908519719118684438840075386"]]], "IC": [["1689868739629869187351134670233102050387419058883940680300721881787416653978", "9918803860448436642930897804539171927828308246553369810694145904260528532731", "1"], ["10439479948310128344576249180788914438436877792133469817082840166595982013125", "4831231120716548160492339613589754961488003517092699581879355001588207789823", "1"], ["16036823930211905094742515684616187523650654477950681320842773843920191591440", "21217973006899453337058067285247528330803329745587699202558876183862343796853", "1"], ["14707873394601787764822085781348569874759158251765252454536612208189141163856", "6686629878396483055572444713542163309428843429979642831270530617786605421151", "1"], ["18027313126712919129100355860671181505362002027972359270206215633878866107884", "5173757027116399516102561354800545225635683321828319749278995790696040411762", "1"], ["9543677675249606138460349485469149324726672139671527517693590328584576711898", "7549419605739176903725204015477538739308943381891148347083136070209315142352", "1"]]};
+
+/* =====================================================================
+   2. Helpers
+   ===================================================================== */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const euro = n => '€' + Number(n).toLocaleString('en-GB');
+const pct = n => n + ' %';
+function fmt(d) { return new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+const short = a => a.slice(0, 6) + '...' + a.slice(-4);
+function coordInts(lat, lon) { return [BigInt(Math.round(lat * 1e6) + 90e6), BigInt(Math.round(lon * 1e6) + 180e6)]; }
+function claimParams(site) {
+  const [cLat, cLon] = coordInts(site.lat, site.lon);
+  return [cLat, cLon, BigInt(Math.round(Math.cos(site.lat * Math.PI / 180) * 1000)), BigInt(Math.round(CLAIM_RADIUS_M / 0.11132))].map(String);
+}
+function distanceM(a, b) {   // distance between two points in metres (haversine)
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function decode(hex) {
+  try {
+    if (!hex || hex.length < 4) return null;
+    const bytes = new Uint8Array(hex.slice(2).match(/../g).map(h => parseInt(h, 16)));
+    const txt = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return txt.startsWith('{') ? JSON.parse(txt) : null;
+  } catch (e) { return null; }
+}
+const isJpeg = s => typeof s === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+
+/* =====================================================================
+   3. Read the NGO wallet's records from the blockchain and check them
+   ===================================================================== */
+let TXS = [], RECORDS = [], lastLoad = null, loadError = null;
+const cache = {};
+
+async function fetchAllTxs() {
+  const all = [];
+  let next = '';
+  for (let page = 0; page < 20; page++) {
+    const r = await fetch(`${EXPLORER_API}/addresses/${NGO_WALLET}/transactions?filter=from${next}`);
+    if (!r.ok) throw new Error('explorer ' + r.status);
+    const j = await r.json();
+    for (const t of j.items || []) all.push({
+      hash: t.hash, from: (t.from && t.from.hash || '').toLowerCase(), to: (t.to && t.to.hash || '').toLowerCase(),
+      input: t.raw_input || t.input || '0x', time: t.timestamp, ok: t.status ? t.status === 'ok' : t.result === 'success' });
+    if (!j.next_page_params) break;
+    next = '&' + new URLSearchParams(j.next_page_params).toString();
+  }
+  return all;
+}
+async function getRef(hash) {
+  const t = TXS.find(x => x.hash.toLowerCase() === String(hash).toLowerCase());
+  if (t) return t;
+  try {
+    const provider = new ethers.JsonRpcProvider(CHAIN.rpc, CHAIN.id, { staticNetwork: true });
+    const tx = await provider.getTransaction(hash);
+    if (!tx) return null;
+    const block = await provider.getBlock(tx.blockNumber);
+    return { hash, from: tx.from.toLowerCase(), input: tx.data, time: new Date(block.timestamp * 1000).toISOString(), ok: true };
+  } catch (e) { return null; }
+}
+const ngo = NGO_WALLET.toLowerCase();
+
+// Non-disclosed photo: zero-knowledge proof "taken within 1 km" (same checks as donor.html).
+async function checkZk(tx, d) {
+  if (cache[tx.hash]) return cache[tx.hash];
+  let res = { ok: false, why: 'Could not be checked' };
+  try {
+    const ref = await getRef(d.ref);
+    const site = d.site && typeof d.site.lat === 'number' ? d.site : null;
+    if (!ref) res.why = 'Original photo record not found';
+    else if (ref.from !== ngo) res.why = 'Photo record not from the NGO wallet';
+    else if (ref.input.length < 130 || BigInt('0x' + ref.input.slice(2).slice(64, 128)) !== BigInt(d.pub[0])) res.why = 'Proof does not match the stored photo record';
+    else if (!site || claimParams(site).some((v, i) => v !== String(d.pub[i + 1]))) res.why = 'Proof uses a different site or radius';
+    else if (!(await snarkjs.groth16.verify(VKEY, d.pub, d.proof))) res.why = 'Zero-knowledge proof is not valid';
+    else res = { ok: true, refTime: ref.time };
+  } catch (e) {}
+  return (cache[tx.hash] = res);
+}
+// Disclosed photo: the place is public, so it is checked openly (distance to the site), no ZKP needed.
+async function checkOpen(tx, d) {
+  if (cache[tx.hash]) return cache[tx.hash];
+  let res = { ok: false, why: 'Could not be checked' };
+  try {
+    const ref = d.ref ? await getRef(d.ref) : null;
+    const site = d.site && typeof d.site.lat === 'number' ? d.site : null;
+    if (!ref) res.why = 'Original photo record not found';
+    else if (ref.from !== ngo) res.why = 'Photo record not from the NGO wallet';
+    else if (typeof d.lat !== 'number' || !site) res.why = 'No place shared';
+    else {
+      const m = Math.round(distanceM({ lat: d.lat, lon: d.lon }, site));
+      res = m <= CLAIM_RADIUS_M ? { ok: true, refTime: ref.time, dist: m } : { ok: false, why: 'Taken ' + m + ' m from the site', dist: m };
+    }
+  } catch (e) {}
+  return (cache[tx.hash] = res);
+}
+
+// Turns a blockchain record into a proof card: which data is shared, which not, what is verified.
+async function toRecord(tx, d) {
+  if (d.t === 'oc-photo-disclosed-v1') {
+    const c = await checkOpen(tx, d);
+    return { type: 'photo', disclosed: true, tx, d, ok: c.ok, why: c.why, time: tx.time, photo: isJpeg(d.photo) ? d.photo : null,
+      taken: d.time, place: typeof d.lat === 'number' ? { lat: d.lat, lon: d.lon } : null, dist: c.dist, refTime: c.refTime, method: 'open' };
+  }
+  if (d.t === 'oc-location-proof-v1') {
+    const c = await checkZk(tx, d), dis = d.disclose || null;
+    return { type: 'photo', disclosed: !!dis, tx, d, ok: c.ok, why: c.why, time: tx.time, photo: dis && isJpeg(dis.photo) ? dis.photo : null,
+      taken: dis && dis.time, place: dis && typeof dis.lat === 'number' ? { lat: dis.lat, lon: dis.lon } : null, refTime: c.refTime, method: 'zk' };
+  }
+  if (d.t === 'oc-receipt-v1') return { type: 'receipt', disclosed: false, tx, d, ok: true, time: tx.time };
+  if (d.t === 'oc-payment-v1') return { type: 'payment', disclosed: true, tx, d, ok: tx.to !== ngo, why: 'Not sent to a partner wallet', time: tx.time };
+  return null;
+}
+
+async function load() {
+  if (DEMO) { RECORDS = demoRecords(); lastLoad = new Date(); render(); return; }
+  try {
+    TXS = await fetchAllTxs();
+    const recs = [];
+    for (const tx of TXS) {
+      if (!tx.ok || tx.from !== ngo) continue;
+      const d = decode(tx.input);
+      if (!d || d.project !== PROJECT.name) continue;
+      const r = await toRecord(tx, d);
+      if (r) recs.push(r);
+    }
+    RECORDS = recs.sort((a, b) => new Date(b.time) - new Date(a.time));   // newest first
+    lastLoad = new Date(); loadError = null;
+  } catch (e) { loadError = e; }
+  render();
+}
+
+/* =====================================================================
+   4. Sample proofs for the mockup (?demo=1). Drawings, not real photos.
+   ===================================================================== */
+function drawing(kind) {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 460;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 460); sky.addColorStop(0, kind === 'room' ? '#f3e7cf' : '#bfe0f6'); sky.addColorStop(1, kind === 'room' ? '#e9d8b8' : '#eaf5fb');
+  g.fillStyle = sky; g.fillRect(0, 0, 360, 460);
+  g.lineWidth = 4; g.strokeStyle = '#36343a';
+  if (kind === 'room') {
+    g.fillStyle = '#5b3e96'; g.fillRect(40, 60, 280, 120); g.strokeRect(40, 60, 280, 120);            // board
+    g.fillStyle = '#fff'; g.font = '600 26px DM Sans, sans-serif'; g.fillText('A B C  1 2 3', 80, 130);
+    g.fillStyle = '#c98a1c'; g.fillRect(30, 300, 300, 26); g.strokeRect(30, 300, 300, 26);            // table
+    const cols = ['#d64545', '#2f7fa8', '#2f9e6a', '#f6dc7a', '#cbb8f6'];
+    cols.forEach((col, i) => { g.fillStyle = col; g.fillRect(60 + i * 50, 240 - i % 2 * 12, 40, 60 + i % 2 * 12); g.strokeRect(60 + i * 50, 240 - i % 2 * 12, 40, 60 + i % 2 * 12); });
+  } else {
+    g.fillStyle = '#a9efc6'; g.beginPath(); g.moveTo(0, 320); g.quadraticCurveTo(180, 260, 360, 320); g.lineTo(360, 460); g.lineTo(0, 460); g.fill(); g.stroke();
+    g.fillStyle = '#fbeeb8'; g.fillRect(70, 210, 220, 120); g.strokeRect(70, 210, 220, 120);
+    g.fillStyle = '#d64545'; g.beginPath(); g.moveTo(55, 214); g.lineTo(180, 140); g.lineTo(305, 214); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#5b3e96'; g.fillRect(160, 260, 40, 70); g.strokeRect(160, 260, 40, 70);
+    g.fillStyle = '#f6dc7a'; g.beginPath(); g.arc(290, 80, 34, 0, 7); g.fill(); g.stroke();
+  }
+  return c.toDataURL('image/jpeg', 0.8);
+}
+function demoRecords() {
+  const h = n => '0x' + String(n).repeat(64).slice(0, 64), now = Date.now(), ago = hrs => new Date(now - hrs * 3600e3).toISOString();
+  const site = { lat: 47.264, lon: 11.344 };
+  return [
+    { type: 'payment', disclosed: true, ok: true, time: ago(2), tx: { hash: h('d'), to: '0x9bbbad841ef933cf871c2e2fd38e185b18680f7f' }, d: { amount: 400, partner: 'Test partner' } },
+    { type: 'photo', disclosed: true, ok: true, time: ago(5), tx: { hash: h('c') }, d: { ai: { sees: 'a classroom', p: 74, verdict: 'fits' } },
+      photo: drawing('room'), taken: ago(5.1), place: { lat: 47.2645, lon: 11.3452 }, dist: Math.round(distanceM({ lat: 47.2645, lon: 11.3452 }, site)), refTime: ago(5.05), method: 'open' },
+    { type: 'receipt', disclosed: false, ok: true, time: ago(26), tx: { hash: h('b') }, d: { hash: '3f9a7c2e81d4b6a0'.repeat(4) } },
+    { type: 'photo', disclosed: false, ok: true, time: ago(30), tx: { hash: h('a') }, d: { ai: { sees: 'a group of people', p: 68, verdict: 'unclear' } }, refTime: ago(30.1), method: 'zk' },
+    { type: 'photo', disclosed: true, ok: true, time: ago(50), tx: { hash: h('e') }, d: {}, photo: drawing('school'), taken: ago(50.1),
+      place: { lat: 47.2638, lon: 11.3431 }, dist: Math.round(distanceM({ lat: 47.2638, lon: 11.3431 }, site)), refTime: ago(50.05), method: 'open' }
+  ];
+}
+
+/* =====================================================================
+   5. Proof level and page
+   ===================================================================== */
+function level() {
+  const first = {};
+  for (const r of RECORDS.slice().reverse()) if (r.ok && !first[r.type]) first[r.type] = r;
+  return { first, value: Object.keys(WEIGHTS).reduce((s, k) => s + (first[k] ? WEIGHTS[k] : 0), 0) };
+}
+const COLORS = { photo: 'var(--lav)', receipt: 'var(--sun)', payment: 'var(--mint)' };
+function bar(first) { return Object.keys(WEIGHTS).map(k => `<i style="width:${first[k] ? WEIGHTS[k] : 0}%;background:${COLORS[k]}"></i>`).join(''); }
+
+const LOCK = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#36343a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const FACE = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#36343a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="9" r="4"/><path d="M4.5 21c1.3-4 4.3-6 7.5-6s6.2 2 7.5 6"/><path d="M3 3l18 18"/></svg>';
+
+let tab = 'life', side = 'disclosed';
+function openTab(t) { tab = t; render(); document.getElementById('tab-' + t).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function openSide(s) { side = s; render(); }
+
+function lifeTiles() {
+  const photos = RECORDS.filter(r => r.type === 'photo');
+  if (!photos.length) return '<div class="empty">No photos yet. When the NGO publishes a photo in the app, it appears here by itself.</div>';
+  return '<div class="strip">' + photos.map(r => r.photo
+    ? `<div class="tile"><img src="${r.photo}" alt="Photo from Test Location"><span class="chip">Disclosed</span>
+        <div class="cap">Photo from the site<small>${fmt(r.taken || r.time)}</small></div></div>`
+    : `<div class="tile priv"><span class="chip">Not disclosed</span><div class="lock">${FACE}</div>
+        <div class="cap"><b>Photo kept private</b><small>Taken at the site on ${fmt(r.refTime || r.time)}. People and faces stay protected.</small></div></div>`).join('') + '</div>';
+}
+
+function three(sh, ns, vf, ok) {
+  const li = a => '<ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  return `<div class="three">
+    <div class="sh"><h4>&#128065; Shared</h4>${li(sh)}</div>
+    <div class="ns"><h4>&#128274; Not shared</h4>${li(ns)}</div>
+    <div class="vf ${ok ? '' : 'bad'}"><h4>${ok ? '&#10003;' : '&#10007;'} Verified</h4>${li(vf)}</div></div>`;
+}
+function aiLine(a) {
+  if (!a || typeof a.sees !== 'string') return '';
+  const b = a.verdict === 'fits' ? '<span class="badge ok">fits the project</span>' : a.verdict === 'not' ? '<span class="badge warn">does not seem to fit</span>' : a.verdict === 'unclear' ? '<span class="badge wait">unclear</span>' : '';
+  return `<div class="muted" style="margin-top:6px">AI hint: looks like ${esc(a.sees)} ${b} <span title="Automatic check on the NGO's phone. Can be wrong, not a proof.">&#9432;</span></div>`;
+}
+function link(hash, text) { return DEMO ? text + ' (sample)' : `<a href="${CHAIN.explorer}/tx/${hash}" target="_blank" rel="noopener">${text}</a>`; }
+
+function card(r) {
+  const when = fmt(r.time);
+  if (r.type === 'photo' && r.disclosed) {
+    const map = r.place ? `<a href="https://www.openstreetmap.org/?mlat=${r.place.lat}&mlon=${r.place.lon}#map=16/${r.place.lat}/${r.place.lon}" target="_blank" rel="noopener">${r.place.lat.toFixed(4)}, ${r.place.lon.toFixed(4)}</a>` : 'not shared';
+    return `<div class="pcard"><div class="top">
+      <div class="media">${r.photo ? `<img src="${r.photo}" alt="Disclosed photo">` : ''}</div>
+      <div class="body"><div class="h"><b>Photo from the site</b><small>${when}</small></div>
+        ${r.ok ? '<span class="badge ok">&#10003; Taken at the project site</span>' : `<span class="badge bad">&#10007; ${esc(r.why)}</span>`}
+        <div class="muted" style="margin-top:8px">Taken ${fmt(r.taken || r.refTime || r.time)}, place ${map}</div>${aiLine(r.d.ai)}</div></div>
+      ${three(['The photo (small copy)', 'Time it was taken', 'Exact place'],
+              ['Who took it', 'The full-size photo'],
+              [link(r.tx.hash, 'Published by the NGO wallet'),
+               r.refTime ? 'Photo record stored on the blockchain ' + fmt(r.refTime) : 'Photo record not found',
+               r.method === 'zk' ? 'Within 1 km of the site (zero-knowledge proof)' : (typeof r.dist === 'number' ? r.dist + ' m from the site, checked openly. No ZKP needed, the place is public.' : 'Place could not be checked')], r.ok)}</div>`;
+  }
+  if (r.type === 'photo') return `<div class="pcard np"><div class="top">
+      <div class="media priv"><div><div class="lock">${FACE}</div>Photo kept private<br>faces protected</div></div>
+      <div class="body"><div class="h"><b>Photo from the site</b><small>${when}</small></div>
+        ${r.ok ? '<span class="badge ok">&#10003; Taken within 1 km of the site</span>' : `<span class="badge bad">&#10007; ${esc(r.why)}</span>`}
+        <div class="muted" style="margin-top:8px">The NGO chose not to disclose this photo, for example because people can be seen on it.</div>${aiLine(r.d.ai)}</div></div>
+      ${three(['That a photo was taken at the site', 'Time it was stored'],
+              ['The photo', 'Faces and people', 'Exact place', 'Who took it'],
+              [link(r.tx.hash, 'Published by the NGO wallet'),
+               r.refTime ? 'Matches the photo record stored ' + fmt(r.refTime) : 'Photo record not found',
+               'Within 1 km of the site: zero-knowledge proof is ' + (r.ok ? 'valid' : 'not valid')], r.ok)}</div>`;
+  if (r.type === 'receipt') return `<div class="pcard np"><div class="top">
+      <div class="media priv rec"><div><div class="lock">${LOCK}</div>Receipt kept private</div></div>
+      <div class="body"><div class="h"><b>Receipt</b><small>${when}</small></div>
+        <span class="badge ok">&#10003; Fingerprint stored</span>
+        <div class="muted" style="margin-top:8px">Fingerprint ${esc(String(r.d.hash || '').slice(0, 16))}...</div></div></div>
+      ${three(['That a receipt exists', 'Its fingerprint (hash)', 'Time'],
+              ['The receipt itself', 'Amounts and shop'],
+              [link(r.tx.hash, 'Published by the NGO wallet'), 'An auditor can later match the receipt to this fingerprint'], true)}</div>`;
+  return `<div class="pcard"><div class="top">
+      <div class="media pay">${euro(Number(r.d.amount) || 0)}</div>
+      <div class="body"><div class="h"><b>Payment to local partner</b><small>${when}</small></div>
+        ${r.ok ? '<span class="badge ok">&#10003; Recorded on the blockchain</span>' : `<span class="badge bad">&#10007; ${esc(r.why)}</span>`}
+        <div class="muted" style="margin-top:8px">To ${esc(r.d.partner || 'local partner')}, wallet ${short(r.tx.to || '0x0000000000')}. Simulated in the prototype.</div></div></div>
+      ${three(['Amount', 'Receiver and its wallet', 'Time'],
+              ['Bank details', 'Who approved it inside the NGO'],
+              [link(r.tx.hash, 'Sent from the NGO wallet to the partner wallet')], r.ok)}</div>`;
+}
+
+function proofPanel() {
+  const dis = RECORDS.filter(r => r.disclosed), non = RECORDS.filter(r => !r.disclosed);
+  const list = side === 'disclosed' ? dis : non;
+  const text = side === 'disclosed'
+    ? 'Disclosed data: the NGO chose to make this public. You can look at it yourself, so it is checked openly against the blockchain record.'
+    : 'Non-disclosed data: the photo, the people and the exact place stay with the NGO. You still see that the proof exists and that it was checked, for photos with a zero-knowledge proof.';
+  return `<div class="proofwrap">
+    <nav class="side-nav">
+      <button class="${side === 'disclosed' ? 'on' : ''}" onclick="openSide('disclosed')"><span class="cnt">${dis.length}</span><b>Disclosed data</b><span>Photo, time and place are public</span></button>
+      <button class="${side === 'non' ? 'on' : ''}" onclick="openSide('non')"><span class="cnt">${non.length}</span><b>Non-disclosed data</b><span>Kept private, only the proof is public</span></button>
+    </nav>
+    <div><div class="explain">${text}</div>
+      ${list.length ? list.map(card).join('') : '<div class="empty">Nothing here yet.</div>'}</div>
+  </div>`;
+}
+
+function render() {
+  const L = level(), photos = RECORDS.filter(r => r.type === 'photo' && r.ok).length;
+  // money
+  const mine = mySum(), raised = PROJECT.raised + mine;
+  document.getElementById('raised').textContent = euro(raised);
+  document.getElementById('raisedSub').textContent = 'of ' + euro(PROJECT.goal) + ' goal, simulated';
+  document.getElementById('moneyBar').innerHTML = `<i style="width:${Math.min(100, raised / PROJECT.goal * 100)}%;background:var(--mint)"></i>`;
+  document.getElementById('moneyText').innerHTML = `<b style="color:var(--ink)">${euro(Math.max(0, PROJECT.goal - raised))} still needed</b>, test numbers`;
+  document.getElementById('mine').textContent = mine ? '✓ You gave ' + euro(mine) + ' (simulated)' : '';
+  document.getElementById('amounts').innerHTML = [10, 25, 100].map(a => `<button class="${a === amount ? 'on' : ''}" onclick="amount=${a};render()">${euro(a)}</button>`).join('') + '<button onclick="amount=50;render()" class="' + (amount === 50 ? 'on' : '') + '">Other</button>';
+  document.getElementById('giveSub').textContent = euro(amount) + ' once, simulated';
+  // proof
+  document.getElementById('statProofs').textContent = RECORDS.filter(r => r.ok).length;
+  document.getElementById('statLevel').textContent = pct(L.value);
+  document.getElementById('tabN').textContent = pct(L.value);
+  document.getElementById('sideLevel').textContent = pct(L.value);
+  document.getElementById('sideBar').innerHTML = bar(L.first);
+  document.getElementById('reqs').innerHTML = Object.keys(WEIGHTS).map(k => `<div class="req"><span class="d ${L.first[k] ? 'ok' : ''}">${L.first[k] ? '✓' : ''}</span>${TYPE_NAME[k]}<span class="p" style="color:${L.first[k] ? 'var(--ok)' : 'var(--fg2)'}">${L.first[k] ? '+' : ''}${pct(WEIGHTS[k])}</span></div>`).join('');
+  const tp = document.getElementById('tookplace');
+  tp.className = 'tookplace' + (photos ? '' : ' wait');
+  tp.innerHTML = photos ? `<span class="d">&#10003;</span><span>This project took place: ${photos} photo proof${photos > 1 ? 's' : ''} from the site</span>`
+                        : `<span class="d">?</span><span>${lastLoad ? 'No photo proof from the site yet' : 'Checking whether this project took place...'}</span>`;
+  document.getElementById('tab-life').className = 'tab' + (tab === 'life' ? ' on' : '');
+  document.getElementById('tab-proof').className = 'tab' + (tab === 'proof' ? ' on' : '');
+  document.getElementById('panel').innerHTML = tab === 'life'
+    ? `<div class="shead"><span class="av">${FACE.replace('<path d="M3 3l18 18"/>', '')}</span><div><h2>Life at Test Location</h2><div class="muted">Photos from the site, published by the NGO in the Proof app</div></div></div>${lifeTiles()}`
+    : `<div class="shead"><span class="av"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#5b3e96" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><h2>Proof that it happened</h2><div class="muted">What is shared, what is not shared and what is verified, for every proof</div></div></div>${proofPanel()}`;
+  const pulse = document.getElementById('pulse'), txt = document.getElementById('liveText');
+  if (DEMO) { pulse.className = 'pulse'; txt.innerHTML = 'Sample proofs (demo mode)<br>not read from the blockchain'; }
+  else if (loadError) { pulse.className = 'pulse off'; txt.textContent = 'Blockchain not reachable right now. Trying again...'; }
+  else if (lastLoad) { pulse.className = 'pulse'; txt.innerHTML = 'Live from the blockchain<br>last checked ' + lastLoad.toLocaleTimeString('en-GB'); }
+  else txt.innerHTML = '<span class="spin"></span> Reading proofs from the blockchain...';
+}
+
+/* =====================================================================
+   6. Simulated donation and hero captions
+   ===================================================================== */
+const DKEY = 'oc-site-donations';
+let amount = 25;
+const myAll = () => { try { return JSON.parse(localStorage.getItem(DKEY)) || {}; } catch (e) { return {}; } };
+const mySum = () => (myAll().test || []).reduce((s, x) => s + x.amount, 0);
+function donate() {
+  const all = myAll(); (all.test = all.test || []).push({ amount, at: new Date().toISOString() });
+  localStorage.setItem(DKEY, JSON.stringify(all));
+  document.getElementById('sheetBox').innerHTML = `<div class="ring">&#10003;</div><h2 style="margin:0 0 6px">Thank you!</h2>
+    <p class="muted">Your gift of ${euro(amount)} is noted (simulated, no money moves). New proofs from the NGO appear on this page by themselves.</p>
+    <button class="btn main" onclick="document.getElementById('sheet').classList.remove('on');openTab('proof')">Follow the proof</button>`;
+  document.getElementById('sheet').classList.add('on');
+  render();
+}
+const STEPS = [
+  ['1. A photo is taken at the project site', 'Time and place are added on the phone'],
+  ['2. Its fingerprint goes on the blockchain', 'From now on nobody can change it unnoticed'],
+  ['3. This page reads and checks the proof', 'No manual step, it happens by itself'],
+  ['4. The proof shows up here', 'Disclosed or not: the NGO decides']
+];
+const T0 = performance.now();
+setInterval(() => {
+  const t = ((performance.now() - T0) / 1000) % 9;
+  const i = t < 2.6 ? 0 : t < 4.9 ? 1 : t < 7.2 ? 2 : 3;
+  document.getElementById('heroStep').innerHTML = STEPS[i][0] + '<span>' + STEPS[i][1] + '</span>';
+}, 300);
+
+render();
+load();
+if (!DEMO) setInterval(() => { if (!document.hidden) load(); }, REFRESH_SECONDS * 1000);
+</script>
+</body>
+</html>
