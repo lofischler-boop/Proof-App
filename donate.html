@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof: Donate and see the proof grow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<!--
+  Donation website of the proof prototype (mockup, 6 Dec 2026).
+  Donors pick a project and "donate" (simulated, no money moves).
+  The page reads every record that the NGO wallet has published on the Ethereum Sepolia testnet
+  and shows it next to the project: photo proofs (location proof, optional disclose),
+  receipts and payments to the local partner. Each proof type adds a fixed share to the
+  proof level of the project. Nothing has to be copied by hand: what the app publishes shows up here.
+  Based on the team's sketches (Markus: project flow with proofs p1..pn, Lorenz: publish proof on website,
+  disclose / no disclose, proof types photo, receipts, transaction, proof rises over time).
+-->
+<style>
+  :root{--bg:#faf7f2;--card:#fff;--fg:#36343a;--fg2:#6b6870;--sep:#e6e1d8;--accent:#5b3e96;--ink:#36343a;--fill:#f1ecfa;
+    --ok:#2f9e6a;--ok-soft:#dcf7e8;--bad:#d64545;--bad-soft:#fde7e4;--lav:#cbb8f6;--sky:#c6d6fb;--mint:#a9efc6;--sun:#f6dc7a;
+    --font:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--fg);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;
+    background:linear-gradient(135deg,#faf7f2 40%,#eaf6ec 75%,#e6ddfa 100%);min-height:100vh}
+  a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  header{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:22px 20px}
+  .logo{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--accent);border:2px solid var(--ink);box-shadow:3px 4px 0 var(--lav)}
+  .logo svg{width:22px;height:22px}
+  header b{font-size:22px;font-weight:800}
+  header .live{margin-left:auto;font-size:13px;color:var(--fg2);display:flex;align-items:center;gap:8px;text-align:right}
+  .pulse{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 0 rgba(47,158,106,.6);animation:pulse 2s infinite}
+  .pulse.off{background:#bbb;animation:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(47,158,106,0)}100%{box-shadow:0 0 0 0 rgba(47,158,106,0)}}
+  main{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+  h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:18px 0 10px;max-width:720px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:18px;color:var(--fg2);max-width:640px;margin:0 0 30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:26px;box-shadow:6px 7px 0 var(--lav);overflow:hidden}
+  .grid .card:nth-child(3n+2){box-shadow:6px 7px 0 var(--sky)} .grid .card:nth-child(3n){box-shadow:6px 7px 0 var(--mint)}
+  .band{height:112px;position:relative;display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--ink)}
+  .band svg{width:52px;height:52px}
+  .tag{position:absolute;top:14px;left:16px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+  .tag.test{left:auto;right:16px;background:var(--sun)}
+  .body{padding:18px 20px 20px}
+  .body h3{margin:0 0 2px;font-size:21px;font-weight:800}
+  .muted{color:var(--fg2);font-size:14px}
+  .meter{margin:16px 0 6px}
+  .meter .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700}
+  .meter .top span:last-child{font-size:22px;font-weight:800;color:var(--accent)}
+  .bar{height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:6px;display:flex}
+  .bar i{display:block;height:100%;transition:width .8s ease}
+  .bar i.photo{background:var(--lav)} .bar i.receipt{background:var(--sun)} .bar i.payment{background:var(--mint)}
+  .bar i.money{background:var(--sky)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chip{font-size:12.5px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff;color:var(--fg2)}
+  .chip.on{color:var(--ink)} .chip.on.photo{background:var(--lav)} .chip.on.receipt{background:var(--sun)} .chip.on.payment{background:var(--mint)}
+  .btns{display:flex;gap:10px;margin-top:18px}
+  .btn{flex:1;display:block;text-align:center;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);font-weight:700;background:#fff;box-shadow:3px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;text-decoration:none;color:var(--ink)}
+  .btn.main{background:var(--accent);color:#fff}
+  .btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .btn:disabled{opacity:.5}
+  .back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--accent);margin:6px 0 4px}
+  .detail{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:start}
+  @media (max-width:820px){.detail{grid-template-columns:1fr} h1{font-size:32px}}
+  .sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--fg2);margin:26px 0 10px}
+  .big{font-size:56px;font-weight:800;line-height:1;color:var(--accent)}
+  .req{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--sep)}
+  .req:first-child{border-top:0}
+  .dot{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:14px}
+  .dot.ok{background:var(--ok);color:#fff} .dot.bad{background:var(--bad);color:#fff}
+  .req b{display:block}
+  .pct{margin-left:auto;font-weight:800;white-space:nowrap}
+  .tl{position:relative;padding-left:26px}
+  .tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;border-left:2px dashed #bdb6c6}
+  .ev{position:relative;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+  .ev::before{content:"";position:absolute;left:-25px;top:18px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--c,#fff)}
+  .ev.photo{--c:var(--lav)} .ev.receipt{--c:var(--sun)} .ev.payment{--c:var(--mint)} .ev.bad{--c:var(--bad-soft)}
+  .ev .h{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+  .ev .h small{font-weight:500;color:var(--fg2);white-space:nowrap}
+  .ev .kv{display:flex;gap:10px;font-size:14px;margin-top:6px}
+  .ev .kv span:first-child{width:92px;flex:none;color:var(--fg2)}
+  .ev .kv span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  .ev img{display:block;max-width:100%;border-radius:14px;border:2px solid var(--ink);margin-top:10px}
+  .badge{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid var(--ink)}
+  .badge.ok{background:var(--ok-soft)} .badge.warn{background:#fdf0c4} .badge.bad{background:var(--bad-soft)} .badge.wait{background:#fff}
+  .note{background:#fff;border:2px dashed #bdb6c6;border-radius:18px;padding:14px 16px;font-size:14px;color:var(--fg2);margin-top:16px}
+  .empty{color:var(--fg2);padding:16px 0}
+  footer{max-width:1080px;margin:0 auto;padding:10px 20px 40px;color:var(--fg2);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer b{color:var(--ink)}
+  /* Donate sheet */
+  .sheet{position:fixed;inset:0;background:rgba(54,52,58,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .sheet.on{display:flex}
+  @media (min-width:640px){.sheet{align-items:center}}
+  .sheet .box{background:var(--bg);border:2px solid var(--ink);border-radius:28px 28px 0 0;width:100%;max-width:460px;padding:24px 22px 28px}
+  @media (min-width:640px){.sheet .box{border-radius:28px;box-shadow:8px 9px 0 var(--lav)}}
+  .sheet h2{margin:0 0 4px;font-size:24px;font-weight:800}
+  .amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  .amounts button{padding:14px 0;border:2px solid var(--ink);border-radius:16px;background:#fff;font-weight:800;font-size:17px}
+  .amounts button.on{background:var(--fill);box-shadow:3px 4px 0 var(--lav)}
+  .thanks{text-align:center}
+  .thanks .ring{width:70px;height:70px;border-radius:50%;margin:4px auto 14px;display:grid;place-items:center;background:var(--ok);color:#fff;border:2px solid var(--ink)}
+  .thanks .ring svg{width:36px;height:36px}
+  .mine{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--ok)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--lav);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+  <b>Proof</b>
+  <span class="live"><span class="pulse off" id="pulse"></span><span id="liveText">Connecting to the blockchain...</span></span>
+</header>
+
+<main id="view"></main>
+
+<footer>
+  <span>Prototype for a bachelor thesis (University of Innsbruck). Donations are simulated: no money moves. Proofs are read live from the Ethereum Sepolia testnet.</span>
+  <span>powered by <b>OpenCharities</b></span>
+</footer>
+
+<!-- Donate sheet (simulated) -->
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="box" id="sheetBox"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="zk/snarkjs.min.js"></script>
+<script>
+/* =====================================================================
+   1. Settings (must match the NGO app, index.html)
+   ===================================================================== */
+const CHAIN = { id: 11155111, rpc: 'https://ethereum-sepolia-rpc.publicnode.com', explorer: 'https://sepolia.etherscan.io' };
+// Public list of all transactions of a wallet. A normal blockchain node cannot list "all records of
+// one sender", a block explorer can. Blockscout is free and needs no account.
+const EXPLORER_API = 'https://eth-sepolia.blockscout.com/api/v2';
+const NGO_WALLET = '0x7e19875177eB80a0Ff4d35dFd34F5925E1C9a625';   // public address of the NGO wallet
+const CLAIM_RADIUS_M = 1000;
+const REFRESH_SECONDS = 20;                                         // how often the page looks for new proofs
+
+// Proof level: fixed weight per proof type (team decision, 6 Dec 2026). Each type counts once.
+// ASSUMPTION of the prototype. Whether a percentage is a meaningful "proof" is part of the research.
+const WEIGHTS = { photo: 40, receipt: 20, payment: 40 };
+const TYPE_NAME = { photo: 'Photo proof', receipt: 'Receipt', payment: 'Payment to local partner' };
+const TYPE_TEXT = {
+  photo: 'A photo taken within 1 km of the project site (checked with a zero-knowledge proof)',
+  receipt: 'A receipt or invoice was photographed; its fingerprint is on the blockchain',
+  payment: 'A payment to the local partner was recorded on the blockchain'
+};
+
+// Example projects (same as in the app). Goal and raised amount are example numbers.
+const PROJECTS = [
+  { slug: 'pokhara', name: 'Digital Classroom Pokhara', desc: 'Laptops for a primary school', country: 'Nepal', site: { lat: 28.2096, lon: 83.9856 },
+    band: '#e4dafa', color: '#5b3e96', goal: 8000, raised: 5150, icon: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
+  { slug: 'kibera', name: 'Books for Kibera', desc: 'School books for a learning centre', country: 'Kenya', site: { lat: -1.3133, lon: 36.7876 },
+    band: '#fbeeb8', color: '#c98a1c', goal: 3000, raised: 2240, icon: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>' },
+  { slug: 'kano', name: 'Clean Water Kano', desc: 'Water filters for rural families', country: 'Nigeria', site: { lat: 12.0022, lon: 8.5920 },
+    band: '#dbe6fd', color: '#2f7fa8', goal: 12000, raised: 4380, icon: '<path d="M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z"/>' },
+  { slug: 'test', name: 'Test Location', desc: 'Test project: the site is wherever the photo was taken', country: 'Test', site: null, test: true,
+    band: '#d6f6e3', color: '#2f9e6a', goal: 1000, raised: 120, icon: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>' }
+];
+// Verification key of the location circuit (public, created in the setup of zk/location.circom).
+const VKEY = {"protocol": "groth16", "curve": "bn128", "nPublic": 5, "vk_alpha_1": ["16931575818636720113519593810861143432307962493335028899688621729037099176342", "172755670773180092948594943243406062849204072535825439429890176777382852376", "1"], "vk_beta_2": [["4591426102438394347691202788681653819500492273293927793870278747714623922566", "6855538676469597500517534467222823110100058540236604244674992858740614976482"], ["15259263206711553942507866415803536048977681766777930095371706107988853637781", "2420731686362255864605996669689383236603918513857604924711831014027217412048"], ["1", "0"]], "vk_gamma_2": [["10857046999023057135944570762232829481370756359578518086990519993285655852781", "11559732032986387107991004021392285783925812861821192530917403151452391805634"], ["8495653923123431417604973247489272438418190587263600148770280649306958101930", "4082367875863433681332203403145435568316851327593401208105741076214120093531"], ["1", "0"]], "vk_delta_2": [["18920596986589411570135126569319311340058682954334939601774689200586744268381", "14100898550878828762690359256051999195698424566448569321563895192877929923482"], ["5353727005673266290740473298426986490865193072870492767616804582480145689738", "15009752436110882037773658100806870186519640437505152723130760894578562506925"], ["1", "0"]], "vk_alphabeta_12": [[["13147238409596642963196808797809340407173050570751308698256085026691007380067", "14399962568637008748143457251263270466578088302568150056784595252574322114971"], ["21716180681764338359257726582196768795176098694062141836804149385216508966578", "14575041255995573385872195874019564547513513742682016784377631183741896836702"], ["19342847267359140825497283675672665406522651707676863422009749993073521774663", "9987214743506245680417662129599615010845636240162633106848246941426616595961"]], [["1757107739886190517097118604287346529771311989515453159002656467438815341409", "12115155708432330234820752046576851548954879849144021462041561073728325974723"], ["11172256714817745320478404467443478434712903065060200510932968739661311846178", "18671411229216228644934686916371940220683777876681848103051313366507764974725"], ["15720120803119356165587404800556055471470084121292390967294756523338441457464", "1113712849434384090434219083053205252713311320779908519719118684438840075386"]]], "IC": [["1689868739629869187351134670233102050387419058883940680300721881787416653978", "9918803860448436642930897804539171927828308246553369810694145904260528532731", "1"], ["10439479948310128344576249180788914438436877792133469817082840166595982013125", "4831231120716548160492339613589754961488003517092699581879355001588207789823", "1"], ["16036823930211905094742515684616187523650654477950681320842773843920191591440", "21217973006899453337058067285247528330803329745587699202558876183862343796853", "1"], ["14707873394601787764822085781348569874759158251765252454536612208189141163856", "6686629878396483055572444713542163309428843429979642831270530617786605421151", "1"], ["18027313126712919129100355860671181505362002027972359270206215633878866107884", "5173757027116399516102561354800545225635683321828319749278995790696040411762", "1"], ["9543677675249606138460349485469149324726672139671527517693590328584576711898", "7549419605739176903725204015477538739308943381891148347083136070209315142352", "1"]]};
+
+/* =====================================================================
+   2. Helpers
+   ===================================================================== */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const euro = n => '€' + Number(n).toLocaleString('en-GB');
+function fmt(d) { return new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+const short = a => a.slice(0, 6) + '...' + a.slice(-4);
+function coordInts(lat, lon) { return [BigInt(Math.round(lat * 1e6) + 90e6), BigInt(Math.round(lon * 1e6) + 180e6)]; }
+function claimParams(site) {
+  const [cLat, cLon] = coordInts(site.lat, site.lon);
+  return [cLat, cLon, BigInt(Math.round(Math.cos(site.lat * Math.PI / 180) * 1000)), BigInt(Math.round(CLAIM_RADIUS_M / 0.11132))].map(String);
+}
+// The data field of a transaction as text (our records are JSON), or null.
+function decode(hex) {
+  try {
+    if (!hex || hex.length < 4) return null;
+    const bytes = new Uint8Array(hex.slice(2).match(/../g).map(h => parseInt(h, 16)));
+    const txt = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return txt.startsWith('{') ? JSON.parse(txt) : null;
+  } catch (e) { return null; }
+}
+
+/* =====================================================================
+   3. Read all records of the NGO wallet from the blockchain
+   ===================================================================== */
+let TXS = [];            // all transactions sent by the NGO wallet
+let RECORDS = [];        // our proof records, checked
+let lastLoad = null, loadError = null;
+const zkCache = {};      // result of each zero-knowledge check, by transaction id
+
+async function fetchAllTxs() {
+  const all = [];
+  let next = '';
+  for (let page = 0; page < 20; page++) {                       // at most 20 pages of 50
+    const r = await fetch(`${EXPLORER_API}/addresses/${NGO_WALLET}/transactions?filter=from${next}`);
+    if (!r.ok) throw new Error('explorer ' + r.status);
+    const j = await r.json();
+    for (const t of j.items || []) {
+      all.push({
+        hash: t.hash,
+        from: (t.from && t.from.hash || '').toLowerCase(),
+        to: (t.to && t.to.hash || '').toLowerCase(),
+        input: t.raw_input || t.input || '0x',
+        time: t.timestamp,
+        ok: t.status ? t.status === 'ok' : t.result === 'success'
+      });
+    }
+    if (!j.next_page_params) break;
+    next = '&' + new URLSearchParams(j.next_page_params).toString();
+  }
+  return all;
+}
+
+// A photo record needs the original photo transaction (hash + location commitment).
+async function getRef(hash) {
+  const t = TXS.find(x => x.hash.toLowerCase() === hash.toLowerCase());
+  if (t) return t;
+  try {   // fallback: ask a blockchain node directly
+    const provider = new ethers.JsonRpcProvider(CHAIN.rpc, CHAIN.id, { staticNetwork: true });
+    const tx = await provider.getTransaction(hash);
+    if (!tx) return null;
+    const block = await provider.getBlock(tx.blockNumber);
+    return { hash, from: tx.from.toLowerCase(), input: tx.data, time: new Date(block.timestamp * 1000).toISOString(), ok: true };
+  } catch (e) { return null; }
+}
+
+// Same checks as the step-by-step check page (donor.html), in one go.
+async function checkPhoto(tx, d) {
+  if (zkCache[tx.hash] !== undefined) return zkCache[tx.hash];
+  let res = { ok: false, why: '' };
+  try {
+    const ref = await getRef(d.ref);
+    const project = projectOf(d);
+    if (!ref) res.why = 'Original photo record not found';
+    else if (ref.from !== NGO_WALLET.toLowerCase()) res.why = 'Photo record not from the NGO wallet';
+    else if (ref.input.length < 130 || BigInt('0x' + ref.input.slice(2).slice(64, 128)) !== BigInt(d.pub[0])) res.why = 'Proof does not match the stored photo data';
+    else if (!project || !project.siteFor(d) || claimParams(project.siteFor(d)).some((v, i) => v !== String(d.pub[i + 1]))) res.why = 'Proof uses a different site or radius than the public claim';
+    else if (!(await snarkjs.groth16.verify(VKEY, d.pub, d.proof))) res.why = 'Zero-knowledge proof is not valid';
+    else res = { ok: true, photoTime: ref.time };
+  } catch (e) { res.why = 'Could not be checked'; }
+  zkCache[tx.hash] = res;
+  return res;
+}
+// Disclosed photo (10 Dec 2026): place is public, so the distance to the site is checked openly, no ZKP.
+function distanceM(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+async function checkOpen(tx, d) {
+  if (zkCache[tx.hash] !== undefined) return zkCache[tx.hash];
+  let res = { ok: false, why: 'Could not be checked' };
+  try {
+    const ref = await getRef(d.ref), project = projectOf(d), site = project && project.siteFor(d);
+    if (!ref) res.why = 'Original photo record not found';
+    else if (ref.from !== NGO_WALLET.toLowerCase()) res.why = 'Photo record not from the NGO wallet';
+    else if (typeof d.lat !== 'number' || !site) res.why = 'No place shared';
+    else {
+      const m = Math.round(distanceM({ lat: d.lat, lon: d.lon }, site));
+      res = m <= CLAIM_RADIUS_M ? { ok: true, photoTime: ref.time, dist: m } : { ok: false, why: 'Taken ' + m + ' m from the project site' };
+    }
+  } catch (e) {}
+  return (zkCache[tx.hash] = res);
+}
+function projectOf(d) {
+  const p = PROJECTS.find(x => x.name === d.project);
+  if (!p) return null;
+  return Object.assign({}, p, { siteFor: dd => p.test ? (dd.site && typeof dd.site.lat === 'number' ? dd.site : null) : p.site });
+}
+
+async function load() {
+  try {
+    TXS = await fetchAllTxs();
+    const recs = [];
+    for (const tx of TXS) {
+      if (!tx.ok || tx.from !== NGO_WALLET.toLowerCase()) continue;
+      const d = decode(tx.input);
+      if (!d || !PROJECTS.some(p => p.name === d.project)) continue;
+      if (d.t === 'oc-location-proof-v1') {
+        const c = await checkPhoto(tx, d);
+        recs.push({ type: 'photo', tx, d, ok: c.ok, why: c.why, time: tx.time, photoTime: c.photoTime });
+      } else if (d.t === 'oc-photo-disclosed-v1') {
+        const c = await checkOpen(tx, d);
+        const dd = Object.assign({}, d, { disclose: { photo: d.photo, time: d.time, lat: d.lat, lon: d.lon } });
+        recs.push({ type: 'photo', tx, d: dd, ok: c.ok, why: c.why, time: tx.time, photoTime: c.photoTime, open: true, dist: c.dist });
+      } else if (d.t === 'oc-receipt-v1') {
+        recs.push({ type: 'receipt', tx, d, ok: true, time: tx.time });
+      } else if (d.t === 'oc-payment-v1') {
+        recs.push({ type: 'payment', tx, d, ok: tx.to !== NGO_WALLET.toLowerCase(), why: 'Not sent to a partner wallet', time: tx.time });
+      }
+    }
+    RECORDS = recs.sort((a, b) => new Date(a.time) - new Date(b.time));   // oldest first
+    lastLoad = new Date(); loadError = null;
+  } catch (e) {
+    loadError = e;
+  }
+  render();
+}
+
+/* =====================================================================
+   4. Proof level of a project
+   ===================================================================== */
+function proofOf(p) {
+  const recs = RECORDS.filter(r => r.d.project === p.name);
+  const first = {};
+  for (const r of recs) if (r.ok && !first[r.type]) first[r.type] = r;     // each type counts once
+  const level = Object.keys(WEIGHTS).reduce((s, k) => s + (first[k] ? WEIGHTS[k] : 0), 0);
+  return { recs, first, level };
+}
+
+/* =====================================================================
+   5. Simulated donations (kept only in this browser)
+   ===================================================================== */
+const DKEY = 'oc-site-donations';
+const myDonations = () => { try { return JSON.parse(localStorage.getItem(DKEY)) || {}; } catch (e) { return {}; } };
+const mySum = slug => (myDonations()[slug] || []).reduce((s, x) => s + x.amount, 0);
+let sheetProject = null, sheetAmount = 25;
+function openSheet(slug) {
+  sheetProject = PROJECTS.find(p => p.slug === slug);
+  sheetAmount = 25;
+  drawSheet();
+  document.getElementById('sheet').classList.add('on');
+}
+function closeSheet() { document.getElementById('sheet').classList.remove('on'); render(); }
+function drawSheet() {
+  const p = sheetProject;
+  document.getElementById('sheetBox').innerHTML = `
+    <h2>Donate to ${esc(p.name)}</h2>
+    <div class="muted">${esc(p.desc)}, ${esc(p.country)}</div>
+    <div class="amounts">${[10, 25, 50, 100].map(a => `<button class="${a === sheetAmount ? 'on' : ''}" onclick="sheetAmount=${a};drawSheet()">${euro(a)}</button>`).join('')}</div>
+    <button class="btn main" style="width:100%" onclick="donate()">Donate ${euro(sheetAmount)}</button>
+    <p class="muted" style="text-align:center;margin:14px 0 0">Simulated donation. No money moves and nothing is charged.</p>`;
+}
+function donate() {
+  const all = myDonations();
+  (all[sheetProject.slug] = all[sheetProject.slug] || []).push({ amount: sheetAmount, at: new Date().toISOString() });
+  localStorage.setItem(DKEY, JSON.stringify(all));
+  document.getElementById('sheetBox').innerHTML = `
+    <div class="thanks">
+      <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Thank you!</h2>
+      <p class="muted">Your donation of ${euro(sheetAmount)} to ${esc(sheetProject.name)} is noted (simulated).<br>
+      As soon as the NGO publishes a proof, it appears on the project page by itself and the proof level rises.</p>
+      <div class="btns"><button class="btn" onclick="closeSheet()">Close</button>
+      <button class="btn main" onclick="closeSheet();go('${sheetProject.slug}')">Follow the proof</button></div>
+    </div>`;
+}
+
+/* =====================================================================
+   6. Pages: project list and project page
+   ===================================================================== */
+let current = new URLSearchParams(location.search).get('project');
+function go(slug) {
+  current = slug;
+  history.pushState(null, '', slug ? '?project=' + slug : location.pathname);
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', () => { current = new URLSearchParams(location.search).get('project'); render(); });
+
+function meter(pr, label = 'Proof level') {
+  return `<div class="meter">${label ? `<div class="top"><span>${label}</span><span>${pr.level}\u00a0%</span></div>` : ''}
+    <div class="bar">${Object.keys(WEIGHTS).map(k => `<i class="${k}" style="width:${pr.first[k] ? WEIGHTS[k] : 0}%"></i>`).join('')}</div></div>`;
+}
+function chips(pr) {
+  return '<div class="chips">' + Object.keys(WEIGHTS).map(k =>
+    `<span class="chip ${k} ${pr.first[k] ? 'on' : ''}">${pr.first[k] ? '✓ ' : ''}${TYPE_NAME[k].replace(' to local partner', '')} ${WEIGHTS[k]}\u00a0%</span>`).join('') + '</div>';
+}
+function money(p) {
+  const raised = p.raised + mySum(p.slug);
+  return `<div class="meter"><div class="top"><span style="font-weight:500">${euro(raised)} of ${euro(p.goal)} raised</span><span style="font-size:14px;color:var(--fg2)">${Math.min(100, Math.round(raised / p.goal * 100))} %</span></div>
+    <div class="bar" style="height:10px"><i class="money" style="width:${Math.min(100, raised / p.goal * 100)}%"></i></div></div>`;
+}
+function band(p) {
+  return `<div class="band" style="background:${p.band}"><span class="tag">${esc(p.country)}</span>${p.test ? '<span class="tag test">Test only</span>' : ''}
+    <svg viewBox="0 0 24 24" fill="none" stroke="${p.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p.icon}</svg></div>`;
+}
+
+function renderList() {
+  return `
+    <h1>Donate, then watch <em>the proof grow</em></h1>
+    <p class="lead">Every time the NGO publishes a proof in the field, it shows up here by itself: a photo from the project site, a receipt, a payment to the local partner. Sensitive data stays with the NGO.</p>
+    <div class="grid">${PROJECTS.map(p => {
+      const pr = proofOf(p), mine = mySum(p.slug);
+      return `<div class="card">${band(p)}<div class="body">
+        <h3>${esc(p.name)}</h3><div class="muted">${esc(p.desc)}</div>
+        ${money(p)}
+        ${meter(pr)}${chips(pr)}
+        ${mine ? `<div class="mine">✓ You donated ${euro(mine)} (simulated)</div>` : ''}
+        <div class="btns">${p.test ? '<a class="btn" href="project.html">See proofs</a>' : `<button class="btn" onclick="go('${p.slug}')">See proofs</button>`}<button class="btn main" onclick="openSheet('${p.slug}')">Donate</button></div>
+      </div></div>`; }).join('')}
+    </div>
+    <div class="note">How the proof level works in this prototype (assumption): ${Object.keys(WEIGHTS).map(k => TYPE_NAME[k] + ' ' + WEIGHTS[k] + '\u00a0%').join(', ')}. Each type counts once, so a project reaches 100 % when all three are there.</div>`;
+}
+
+// AI hint from the NGO app (MobileCLIP on the phone). Only a hint: it can be wrong, and it was made by the NGO's own app.
+function aiRow(a) {
+  if (!a || typeof a.sees !== 'string') return '';
+  const what = 'Looks like ' + esc(a.sees) + (typeof a.p === 'number' ? ' (' + a.p + '\u00a0%)' : '');
+  const badge = a.verdict === 'fits' ? '<span class="badge ok">fits the project</span>'
+    : a.verdict === 'not' ? '<span class="badge warn">does not seem to fit</span>'
+    : a.verdict === 'unclear' ? '<span class="badge wait">unclear</span>' : '';
+  return `<div class="kv"><span>AI hint</span><span>${what} ${badge}<br><small class="muted">Automatic check on the NGO's phone. Can be wrong, not a proof.</small></span></div>`;
+}
+function proofCard(r) {
+  const d = r.d, links = `<a href="${CHAIN.explorer}/tx/${r.tx.hash}" target="_blank" rel="noopener">Blockchain record</a>`;
+  if (r.type === 'photo') {
+    const dis = d.disclose;
+    return `<div class="ev photo ${r.ok ? '' : 'bad'}">
+      <div class="h"><span>Photo proof</span><small>${fmt(r.time)}</small></div>
+      <div style="margin-top:6px">${r.ok ? `<span class="badge ok">✓ Taken within ${CLAIM_RADIUS_M / 1000} km of the project site</span>` : `<span class="badge bad">✗ Not confirmed: ${esc(r.why)}</span>`}</div>
+      ${dis && dis.photo && /^data:image\/jpeg;base64,/.test(dis.photo) ? `<img src="${dis.photo}" alt="Disclosed proof photo">` : ''}
+      ${r.photoTime ? `<div class="kv"><span>Photo stored</span><span>${fmt(dis && dis.time || r.photoTime)}</span></div>` : ''}
+      ${dis && typeof dis.lat === 'number' ? `<div class="kv"><span>Location</span><span>${dis.lat}, ${dis.lon} <a href="https://www.openstreetmap.org/?mlat=${dis.lat}&mlon=${dis.lon}#map=16/${dis.lat}/${dis.lon}" target="_blank" rel="noopener">Map</a></span></div>` : ''}
+      <div class="kv"><span>Shared</span><span>${dis ? 'Disclosed by the NGO: photo, time and exact location are public' : 'Not disclosed: the photo, the exact location and the people stay with the NGO'}</span></div>
+      <div class="kv"><span>Check</span><span>${r.open ? (typeof r.dist === 'number' ? r.dist + ' m from the site, checked openly (no ZKP needed, the place is public)<br>' : '') : `<a href="donor.html?tx=${r.tx.hash}" target="_blank" rel="noopener">Step by step</a> &nbsp; `}${links}</span></div>
+    </div>`;
+  }
+  if (r.type === 'receipt') return `<div class="ev receipt">
+      <div class="h"><span>Receipt</span><small>${fmt(r.time)}</small></div>
+      <div style="margin-top:6px"><span class="badge ok">✓ Receipt fingerprint stored</span></div>
+      <div class="kv"><span>Fingerprint</span><span style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">${esc(String(d.hash).slice(0, 16))}...</span></div>
+      <div class="kv"><span>Shared</span><span>Only the fingerprint. The receipt itself stays with the NGO and can be matched to it later, e.g. by an auditor.</span></div>
+      <div class="kv"><span>Check</span><span>${links}</span></div>
+    </div>`;
+  return `<div class="ev payment ${r.ok ? '' : 'bad'}">
+      <div class="h"><span>Payment ${euro(d.amount)}</span><small>${fmt(r.time)}</small></div>
+      <div style="margin-top:6px">${r.ok ? '<span class="badge ok">✓ Recorded on the blockchain</span>' : `<span class="badge bad">✗ ${esc(r.why)}</span>`}</div>
+      <div class="kv"><span>To</span><span>${esc(d.partner || 'Local partner')}<br><small class="muted">wallet ${short(r.tx.to)}</small></span></div>
+      <div class="kv"><span>Note</span><span>Simulated in the prototype: in the real flow this would be the stablecoin transfer itself.</span></div>
+      <div class="kv"><span>Check</span><span>${links}</span></div>
+    </div>`;
+}
+
+function renderProject(p) {
+  const pr = proofOf(p), mine = mySum(p.slug);
+  const reqs = Object.keys(WEIGHTS).map(k => {
+    const r = pr.first[k];
+    return `<div class="req"><span class="dot ${r ? 'ok' : ''}">${r ? '✓' : ''}</span>
+      <div><b>${TYPE_NAME[k]}</b><span class="muted">${r ? 'Received ' + fmt(r.time) : TYPE_TEXT[k]}</span></div>
+      <span class="pct" style="color:${r ? 'var(--ok)' : 'var(--fg2)'}">${r ? '+' : ''}${WEIGHTS[k]}\u00a0%</span></div>`;
+  }).join('');
+  const evs = pr.recs.slice().reverse();     // newest first
+  return `
+    <button class="back" onclick="go(null)">‹ All projects</button>
+    <div class="detail">
+      <div>
+        <div class="card">${band(p)}<div class="body">
+          <h3 style="font-size:28px">${esc(p.name)}</h3><div class="muted">${esc(p.desc)}, ${esc(p.country)}</div>
+          ${money(p)}
+          ${mine ? `<div class="mine">✓ You donated ${euro(mine)} (simulated)</div>` : ''}
+          <div class="btns"><button class="btn main" onclick="openSheet('${p.slug}')">Donate</button></div>
+        </div></div>
+        <div class="sec">Proofs over time (newest first)</div>
+        <div class="tl">${evs.length ? evs.map(proofCard).join('') : '<div class="empty">No proof yet. As soon as the NGO publishes one in the app, it appears here by itself.</div>'}</div>
+      </div>
+      <div>
+        <div class="card" style="box-shadow:6px 7px 0 var(--mint)"><div class="body">
+          <div class="muted" style="font-weight:700">Proof level</div>
+          <div class="big">${pr.level}\u00a0%</div>
+          ${meter(pr, '')}
+          <div class="muted" style="margin:10px 0 4px">${pr.level >= 100 ? 'All proofs are in.' : 'Rises as the NGO publishes more proofs.'}</div>
+          <div style="margin-top:8px">${reqs}</div>
+        </div></div>
+        <div class="note"><b style="color:var(--ink)">What stays private.</b> Unless the NGO chooses to disclose it: the photo, the exact location, the people in the photo, the staff member and the receipt itself. The blockchain only keeps fingerprints and proofs.${p.test ? '<br><br><b style="color:var(--ink)">Test project.</b> The site was set by the tester when the photo was taken, not announced before the donation.' : ''}</div>
+        <div class="note">Proof level is an assumption of this prototype: ${Object.keys(WEIGHTS).map(k => TYPE_NAME[k] + ' ' + WEIGHTS[k] + '\u00a0%').join(', ')}. Each type counts once.</div>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const p = PROJECTS.find(x => x.slug === current);
+  document.getElementById('view').innerHTML = p ? renderProject(p) : renderList();
+  const pulse = document.getElementById('pulse'), txt = document.getElementById('liveText');
+  if (loadError) { pulse.className = 'pulse off'; txt.textContent = 'Blockchain not reachable right now. Trying again...'; }
+  else if (lastLoad) { pulse.className = 'pulse'; txt.innerHTML = 'Live from the blockchain<br>last checked ' + lastLoad.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  else { txt.innerHTML = '<span class="spin"></span> Reading proofs from the blockchain...'; }
+}
+
+render();
+load();
+setInterval(() => { if (!document.hidden) load(); }, REFRESH_SECONDS * 1000);
+</script>
+</body>
+</html>
