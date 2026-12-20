@@ -39,11 +39,11 @@
 
   /* Phone frame on a laptop, full screen on a phone */
   .phone{position:relative;width:390px;height:820px;margin:24px auto;background:var(--bg);border-radius:46px;
-         overflow:hidden;box-shadow:0 0 0 11px #1c1c1e,0 30px 80px rgba(0,0,0,.35)}
+         overflow:hidden;overflow:clip;box-shadow:0 0 0 11px #1c1c1e,0 30px 80px rgba(0,0,0,.35)}
   @media (max-width:500px){.phone{width:100%;height:100vh;height:100dvh;margin:0;border-radius:0;box-shadow:none}}
 
   /* Screens slide in from the right */
-  .screen{position:absolute;inset:0;overflow-y:auto;background:var(--bg);
+  .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);
           padding:0 0 calc(34px + env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
   .screen.off{transform:translateX(100%);pointer-events:none;visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,visibility 0s .35s}
   .screen.under{transform:translateX(-25%);opacity:.6;pointer-events:none}
@@ -625,6 +625,7 @@ function push(name) {
       document.getElementById('s-' + cur).classList.add('off');
     }
     document.getElementById('s-' + name).classList.remove('under');
+    settleScreens();
     return;
   }
   const prev = stack[stack.length - 1];
@@ -637,7 +638,17 @@ function push(name) {
   el.style.zIndex = stack.length + 1;      // the newest screen is always on top, whatever its place in the page
   el.scrollTop = 0;
   stack.push(name);
+  settleScreens();
 }
+// Only the top screen can get focus. Screens that slid away stay out of reach, so the
+// browser never scrolls the phone frame sideways to show them (that cut the app in half).
+function settleScreens() {
+  const top = stack[stack.length - 1];
+  document.querySelectorAll('.screen').forEach(s => { s.inert = s.id !== 's-' + top; });
+  const ph = document.querySelector('.phone');
+  ph.scrollLeft = 0; ph.scrollTop = 0;
+}
+document.querySelector('.phone').addEventListener('scroll', e => { e.target.scrollLeft = 0; e.target.scrollTop = 0; });
 function back() {
   const cur = stack.pop();
   if (cur === 'camera') stopCamera();
@@ -649,6 +660,7 @@ function back() {
   if (prev === 'projects') renderProjects();
   if (prev === 'list') renderList();
   if (prev === 'archive') renderArchive();
+  settleScreens();
 }
 function reset(name) {
   stopCamera();
