@@ -472,7 +472,7 @@ function demoRecords() {
     { type: 'payment', disclosed: true, ok: true, time: ago(2), tx: { hash: h('d'), to: '0x9bbbad841ef933cf871c2e2fd38e185b18680f7f' }, d: { amount: 400, partner: 'Test partner' } },
     { type: 'photo', disclosed: true, ok: true, time: ago(5), tx: { hash: h('c') }, d: { ai: { sees: 'a classroom', p: 74, verdict: 'fits' } },
       photo: drawing('room'), taken: ago(5.1), place: { lat: 47.2645, lon: 11.3452 }, dist: Math.round(distanceM({ lat: 47.2645, lon: 11.3452 }, site)), refTime: ago(5.05), method: 'open' },
-    { type: 'receipt', disclosed: false, ok: true, time: ago(26), tx: { hash: h('b') }, d: { hash: '3f9a7c2e81d4b6a0'.repeat(4) } },
+    { type: 'photo', disclosed: false, ok: true, time: ago(26), tx: { hash: h('b') }, d: {}, refTime: ago(26.1), method: 'zk' },
     { type: 'photo', disclosed: false, ok: true, time: ago(30), tx: { hash: h('a') }, d: { ai: { sees: 'a group of people', p: 68, verdict: 'unclear' } }, refTime: ago(30.1), method: 'zk' },
     { type: 'photo', disclosed: true, ok: true, time: ago(50), tx: { hash: h('e') }, d: {}, photo: drawing('school'), taken: ago(50.1),
       place: { lat: 47.2638, lon: 11.3431 }, dist: Math.round(distanceM({ lat: 47.2638, lon: 11.3431 }, site)), refTime: ago(50.05), method: 'open' }
